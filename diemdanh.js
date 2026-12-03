@@ -43,7 +43,7 @@ function updateStudentQrButtons(d) {
   } else {
     btnIn.className = "btn-qr-scan checkin";
     btnIn.disabled = false;
-    btnIn.children[0].innerText = "📲 Check-in đầu giờ";
+    btnIn.children[0].innerText = "📲 Check-in";
     lblIn.innerText = "Bấm để quét QR";
     if (psychBox) psychBox.style.display = "none";
   }
@@ -57,7 +57,7 @@ function updateStudentQrButtons(d) {
   } else {
     btnOut.className = "btn-qr-scan checkout";
     btnOut.disabled = false;
-    btnOut.children[0].innerText = "🏁 Check-out cuối giờ";
+    btnOut.children[0].innerText = "🏁 Check-out";
     lblOut.innerText = "Bấm để quét QR";
   }
 }
@@ -78,7 +78,7 @@ function openStudentQrScanner(mode) {
   capturedQrString = "";
 
   document.getElementById('scannerModalTitle').innerText =
-    activeScanMode === 'CHECKIN' ? "📷 Quét QR Check-in đầu giờ" : "🏁 Quét QR Check-out cuối giờ";
+    activeScanMode === 'CHECKIN' ? "📷 Quét QR Check-in" : "🏁 Quét QR Check-out";
   document.getElementById('qrScannedConfirmBox').style.display = 'none';
   document.getElementById('studentScannerModal').classList.add('active');
 
@@ -91,7 +91,7 @@ function openStudentQrScanner(mode) {
         capturedQrString = decodedText.trim();
         await stopScannerCleanly();
         document.getElementById('qrScannedStudentInfo').innerText =
-          `${currentRegisteredData.hoten} (${currentRegisteredData.mssv}) — ${activeScanMode === 'CHECKIN' ? 'Check-in đầu giờ' : 'Check-out cuối giờ'}`;
+          `${currentRegisteredData.hoten} (${currentRegisteredData.mssv}) — ${activeScanMode === 'CHECKIN' ? 'Check-in' : 'Check-out'}`;
         document.getElementById('qrScannedConfirmBox').style.display = 'block';
       }
     }
@@ -321,8 +321,8 @@ function runCtvLookup() {
   const btn = document.getElementById('btnCtvLookup');
   const box = document.getElementById('ctvLookupResultsBox');
   btn.disabled = true;
-  btn.innerText = "Đang dò...";
-  box.innerHTML = `<div style="text-align: center; color: #0284c7; padding: 20px; font-size: 12.5px; font-weight: 700;">⏳ Đang dò dữ liệu trên hệ thống...</div>`;
+  btn.innerText = "Đang kiểm tra...";
+  box.innerHTML = `<div style="text-align: center; color: #0284c7; padding: 20px; font-size: 12.5px; font-weight: 700;">⏳ Đang kiểm tra dữ liệu trên hệ thống...</div>`;
 
   fetch(`${GAS_API_URL}?action=ctvLookup&event=${encodeURIComponent(currentEvent)}&code=${encodeURIComponent(ctvSession.code)}&query=${encodeURIComponent(q)}`, { redirect: "follow" })
     .then(r => r.json())
