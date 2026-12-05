@@ -462,4 +462,5 @@ function submitCtvWalkIn(mssv) {
 window.addEventListener('click', (e) => {
   if (e.target === document.getElementById('ctvLoginModal')) closeCtvLoginModal();
   if (e.target === document.getElementById('feedbackModal')) closeFeedbackModal();
+  if (e.target === document.getElementById('confirmRegModal')) closeConfirmRegModal();
 });

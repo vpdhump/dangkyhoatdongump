@@ -349,6 +349,44 @@
     </div>
   </div>
 
+  <!-- MODAL XÁC NHẬN THÔNG TIN & HƯỚNG DẪN ĐIỂM DANH -->
+  <div class="modal-overlay" id="confirmRegModal">
+    <div class="modal-card" style="max-width: 470px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="font-size: 15px; color: #0284c7; text-transform: uppercase;">📋 Xác nhận thông tin &amp; Điểm danh</h3>
+        <button type="button" class="btn-close-modal" onclick="closeConfirmRegModal()">✕</button>
+      </div>
+
+      <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.55;">
+        <div style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 6px;">1. Kiểm tra lại thông tin đăng ký</div>
+        <div><strong>Họ và tên:</strong> <span id="cfmRegName">--</span></div>
+        <div><strong>MSSV:</strong> <span id="cfmRegMssv" style="color: #0284c7; font-weight: 700;">--</span> | <strong>Lớp:</strong> <span id="cfmRegClass">--</span></div>
+        <div><strong>Email:</strong> <span id="cfmRegEmail" style="font-weight: 700; color: #0f172a;">--</span></div>
+        <div><strong>Số điện thoại:</strong> <span id="cfmRegPhone" style="font-weight: 700; color: #0f172a;">--</span></div>
+        <div id="cfmRegSessionRow" style="display: none;"><strong>Buổi tham gia:</strong> <span id="cfmRegSession" style="color: #0284c7; font-weight: 700;">--</span></div>
+      </div>
+
+      <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.55; color: #78350f;">
+        <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Hướng dẫn &amp; Quy định điểm danh bắt buộc</div>
+        <ul style="padding-left: 18px; margin: 0;">
+          <li style="margin-bottom: 4px;">Sinh viên bắt buộc quét mã QR <strong>đủ 02 lượt: Check-in đầu giờ</strong> và <strong>Check-out cuối giờ</strong> trực tiếp tại hội trường.</li>
+          <li style="margin-bottom: 4px;">Mã QR tự động thay đổi mỗi <strong>8 giây</strong> (không chấp nhận ảnh chụp màn hình).</li>
+          <li>Sử dụng <strong>01 thiết bị duy nhất</strong> cho cả 2 lượt điểm danh; không đăng nhập MSSV khác trên cùng thiết bị trong suốt chương trình.</li>
+        </ul>
+      </div>
+
+      <label style="display: flex; align-items: flex-start; gap: 9px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.45; margin-bottom: 14px;">
+        <input type="checkbox" id="chkAcceptRegRules" onchange="toggleFinalRegButton()" style="width: 17px; height: 17px; margin-top: 2px; accent-color: #0284c7; flex-shrink: 0; cursor: pointer;">
+        <span>Tôi đã kiểm tra chính xác thông tin cá nhân và cam kết thực hiện đầy đủ quy định điểm danh 2 lượt (Check-in &amp; Check-out).</span>
+      </label>
+
+      <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;">
+        <button type="button" onclick="closeConfirmRegModal()" style="padding: 12px; border-radius: 13px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 13px; font-weight: 700; cursor: pointer;">← Sửa thông tin</button>
+        <button type="button" class="btn-submit-main" id="btnFinalSubmitReg" onclick="executeRegisterSubmit()" disabled style="opacity: 0.45;">HOÀN TẤT ĐĂNG KÝ ✓</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PHẢN HỒI -->
   <div class="modal-overlay" id="feedbackModal">
     <div class="modal-card">
@@ -493,6 +531,8 @@
         }).catch(() => { btn.disabled = false; inputEl.disabled = false; document.getElementById('btnCheckText').innerText = "Kiểm tra"; showAlert('Lỗi kết nối, vui lòng thử lại!', 'warning'); });
     }
 
+    let pendingRegisterPayload = null;
+
     function handleRegister() {
       if (!foundStudent || !currentEvent) return;
       let rawEmail = document.getElementById('regEmail').value.trim().toLowerCase().split('@')[0].trim();
@@ -507,15 +547,76 @@
         sessionsStr = checked.map(cb => cb.value).join(' | ');
       }
 
-      const btn = document.getElementById('btnConfirm'), btnText = document.getElementById('btnConfirmText');
-      btn.disabled = true; btnText.innerText = "ĐANG GHI NHẬN...";
-      const payload = { action: "register", event: currentEvent, student: { mssv: foundStudent.mssv, hoten: foundStudent.hoten, lop: foundStudent.lop, truongkhoa: foundStudent.truongkhoa, email: rawEmail + "@ump.edu.vn", sdt: phone, sessions: sessionsStr } };
+      const fullEmail = rawEmail + "@ump.edu.vn";
+      pendingRegisterPayload = {
+        action: "register",
+        event: currentEvent,
+        student: {
+          mssv: foundStudent.mssv,
+          hoten: foundStudent.hoten,
+          lop: foundStudent.lop,
+          truongkhoa: foundStudent.truongkhoa,
+          email: fullEmail,
+          sdt: phone,
+          sessions: sessionsStr
+        }
+      };
+
+      // Đổ dữ liệu lên Popup xác nhận cho sinh viên tự rà soát
+      document.getElementById('cfmRegName').innerText = foundStudent.hoten || "--";
+      document.getElementById('cfmRegMssv').innerText = foundStudent.mssv || "--";
+      document.getElementById('cfmRegClass').innerText = foundStudent.lop || "--";
+      document.getElementById('cfmRegEmail').innerText = fullEmail;
+      document.getElementById('cfmRegPhone').innerText = phone;
+
+      const sRow = document.getElementById('cfmRegSessionRow');
+      if (sessionsStr) {
+        document.getElementById('cfmRegSession').innerText = sessionsStr;
+        sRow.style.display = 'block';
+      } else {
+        sRow.style.display = 'none';
+      }
+
+      // Reset checkbox cam kết về chưa tick
+      const chk = document.getElementById('chkAcceptRegRules');
+      const finalBtn = document.getElementById('btnFinalSubmitReg');
+      chk.checked = false;
+      finalBtn.disabled = true;
+      finalBtn.style.opacity = '0.45';
+      finalBtn.innerText = 'HOÀN TẤT ĐĂNG KÝ ✓';
+
+      clearAlert();
+      document.getElementById('confirmRegModal').classList.add('active');
+    }
+
+    function closeConfirmRegModal() {
+      document.getElementById('confirmRegModal').classList.remove('active');
+    }
+
+    function toggleFinalRegButton() {
+      const chk = document.getElementById('chkAcceptRegRules');
+      const finalBtn = document.getElementById('btnFinalSubmitReg');
+      finalBtn.disabled = !chk.checked;
+      finalBtn.style.opacity = chk.checked ? '1' : '0.45';
+    }
+
+    function executeRegisterSubmit() {
+      if (!pendingRegisterPayload) return;
+      const finalBtn = document.getElementById('btnFinalSubmitReg');
+      const btn = document.getElementById('btnConfirm');
+      const btnText = document.getElementById('btnConfirmText');
+
+      finalBtn.disabled = true;
+      finalBtn.innerText = "⏳ ĐANG GHI NHẬN...";
+      btn.disabled = true;
+      btnText.innerText = "ĐANG GHI NHẬN...";
 
       const sendReq = (attempt = 1) => {
-        fetch(GAS_API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+        fetch(GAS_API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pendingRegisterPayload) })
           .then(r => { if (!r.ok) throw new Error(); return r.json(); })
           .then(res => {
             btn.disabled = false; btnText.innerText = "XÁC NHẬN ĐĂNG KÝ →";
+            closeConfirmRegModal();
             if (res.success) {
               document.getElementById('regFormContainer').style.display = 'none';
               const d = res.registeredData; currentRegisteredData = d;
@@ -529,10 +630,13 @@
               if (typeof updateStudentQrButtons === "function") updateStudentQrButtons(d);
               document.getElementById('statusContainer').style.display = 'block';
               showAlert('🎉 Đăng ký thành công!', 'success');
-            } else showAlert(res.message || "Đăng ký thất bại!", 'danger');
+            } else {
+              showAlert(res.message || "Đăng ký thất bại!", 'danger');
+            }
           }).catch(() => {
-            if (attempt < 3) { btnText.innerText = `THỬ LẠI (${attempt}/2)...`; setTimeout(() => sendReq(attempt + 1), 1000); return; }
+            if (attempt < 3) { finalBtn.innerText = `⏳ THỬ LẠI (${attempt}/2)...`; setTimeout(() => sendReq(attempt + 1), 1000); return; }
             btn.disabled = false; btnText.innerText = "XÁC NHẬN ĐĂNG KÝ →";
+            closeConfirmRegModal();
             showAlert('Kết nối bị gián đoạn, vui lòng bấm xác nhận lại!', 'warning');
           });
       };
