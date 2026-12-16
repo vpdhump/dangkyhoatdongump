@@ -173,32 +173,39 @@
 
       <!-- KHUNG ĐIỂM DANH NHANH KHI QUÉT QR BẰNG CAMERA THƯỜNG -->
       <div class="camera-checkin-box" id="cameraQrAttendBox" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap;">
-          <span style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📷 XÁC NHẬN ĐIỂM DANH TỪ MÃ QR</span>
-          <span id="qrExpiryCountdownBadge" style="font-size: 11px; font-weight: 800; background: #fee2e2; color: #b91c1c; padding: 3px 10px; border-radius: 12px;">⏳ Hiệu lực: 60s</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📷 ĐIỂM DANH HOẠT ĐỘNG</span>
+          <span id="qrExpiryCountdownBadge" style="font-size: 11px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 3px 10px; border-radius: 12px;">⏳ Còn 120s</span>
         </div>
-        <p style="font-size: 12px; color: #334155; line-height: 1.45; margin-bottom: 12px;">
-          Đăng nhập đúng <strong>tài khoản Gmail bạn đã liên kết lúc đăng ký</strong> để hệ thống tự động ghi nhận Check-in / Check-out.
-        </p>
 
+        <div id="qrInlineStatusAlert" style="display: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 12px;"></div>
+
+        <!-- Bước 1 -->
         <div style="margin-bottom: 12px;">
+          <div style="font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; text-transform: uppercase;">1. Tài khoản Gmail đã đăng ký</div>
           <div id="googleSignInBtnContainer" style="min-height: 42px;"></div>
-          <div id="googleSignedInChip" style="display: none; background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 13px; padding: 11px 14px; align-items: center; justify-content: space-between; gap: 8px;">
+          <div id="googleSignedInChip" style="display: none; background: #ffffff; border: 1.5px solid #34d399; border-radius: 12px; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-              <span style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;">✓</span>
-              <div style="min-width: 0;">
-                <div style="font-size: 10.5px; font-weight: 800; color: #047857; text-transform: uppercase;">Đã xác thực Gmail</div>
-                <div id="lblSignedGoogleEmail" style="font-size: 13px; font-weight: 800; color: #064e3b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">--</div>
-              </div>
+              <span style="width: 20px; height: 20px; border-radius: 50%; background: #10b981; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;">✓</span>
+              <span id="lblSignedGoogleEmail" style="font-size: 13px; font-weight: 800; color: #065f46; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">--</span>
             </div>
-            <span style="font-size: 10.5px; font-weight: 800; background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 3px 9px; border-radius: 10px; white-space: nowrap;">🔒 Đã khóa</span>
+            <span style="font-size: 10px; font-weight: 800; background: #ecfdf5; color: #059669; padding: 2px 8px; border-radius: 8px; white-space: nowrap;">Đã xác thực</span>
           </div>
         </div>
 
-        <button type="button" class="btn-submit-main btn-full" id="btnSubmitCameraAttend" onclick="submitCameraGoogleAttend()" style="margin-top: 2px;">
-          XÁC NHẬN ĐIỂM DANH NGAY ✓
+        <!-- Bước 2 -->
+        <div style="font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; text-transform: uppercase;">2. Hoàn tất ghi nhận</div>
+        <button type="button" class="btn-submit-main btn-full" id="btnSubmitCameraAttend" onclick="submitCameraGoogleAttend()" style="margin-top: 0; font-size: 14px; padding: 14px;">
+          ✓ BẤM ĐỂ CHECK-IN / CHECK-OUT
         </button>
+
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #bae6fd; text-align: center;">
+          <button type="button" onclick="switchFromQrToLookupMode()" style="background: none; border: none; color: #0284c7; font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer;">
+            Chưa đăng ký trước đó? Bấm vào đây để đăng ký / tra cứu MSSV
+          </button>
+        </div>
       </div>
+
 
       <div class="alert-banner danger" id="noEventNoticeBox" style="display: none;">
         <span style="font-size: 18px;">⚠️</span>
@@ -556,7 +563,7 @@
       });
     }
 
-        function handleGoogleCredentialResponse(response) {
+    function handleGoogleCredentialResponse(response) {
       if (!response || !response.credential) return;
       googleIdToken = response.credential;
       try {
@@ -663,24 +670,47 @@
       document.getElementById("googleSignInBtnContainer").style.display = "block";
     }
 
+        function showQrInlineAlert(msg, isError = true) {
+      const el = document.getElementById("qrInlineStatusAlert");
+      if (!el) return showAlert(msg, isError ? "danger" : "success");
+      el.style.display = "block";
+      el.style.background = isError ? "#fef2f2" : "#ecfdf5";
+      el.style.color = isError ? "#991b1b" : "#065f46";
+      el.style.border = isError ? "1.5px solid #fecaca" : "1.5px solid #a7f3d0";
+      el.innerText = msg;
+    }
+
+    function switchFromQrToLookupMode() {
+      document.getElementById("cameraQrAttendBox").style.display = "none";
+      document.getElementById("mssvSearchContainer").style.display = "block";
+      if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+    }
+
     function setupCameraQrModeIfPresent() {
       if (!currentEvent || !scannedQrSlot || !scannedQrSig) return;
 
-      const box = document.getElementById("cameraQrAttendBox");
-      box.style.display = "block";
+      // Ẩn khung tra cứu MSSV bên dưới để tránh rối mắt khi quét QR điểm danh
+      document.getElementById("mssvSearchContainer").style.display = "none";
+      document.getElementById("cameraQrAttendBox").style.display = "block";
       initGoogleSignInButton();
 
-      // Đếm ngược hiệu lực 60s của link QR vừa quét
       const slotMs = parseInt(scannedQrSlot, 10) * 8000;
-      const expireAt = slotMs + 60000;
+      const expireAt = slotMs + 120000; // 120 giây
       const badge = document.getElementById("qrExpiryCountdownBadge");
 
       const updateCountdown = () => {
         const leftSec = Math.max(0, Math.ceil((expireAt - Date.now()) / 1000));
         if (leftSec > 0) {
-          badge.innerText = `⏳ Hiệu lực: ${leftSec}s`;
+          badge.innerText = `⏳ Còn ${leftSec}s`;
+          if (leftSec <= 20) {
+            badge.style.background = "#fee2e2";
+            badge.style.color = "#b91c1c";
+            badge.style.borderColor = "#fecaca";
+          }
         } else {
-          badge.innerText = "⚠️ Mã QR đã hết hạn";
+          badge.innerText = "⚠️ Đã hết hạn";
+          badge.style.background = "#fee2e2";
+          badge.style.color = "#b91c1c";
           clearInterval(qrExpiryTimer);
         }
       };
@@ -689,17 +719,14 @@
     }
 
     function submitCameraGoogleAttend() {
-      const mssv = document.getElementById("qrConfirmMssvInput").value.replace(/['"\s]/g, '').toUpperCase();
       if (!googleIdToken) {
-        return showAlert("Vui lòng bấm Đăng nhập bằng Google ở Bước 1 trước!", "warning");
-      }
-      if (!mssv) {
-        return showAlert("Vui lòng nhập Mã số sinh viên (MSSV) ở Bước 2!", "warning");
+        return showQrInlineAlert("⚠️ Vui lòng bấm Đăng nhập bằng Google ở Bước 1 trước!", true);
       }
 
       const btn = document.getElementById("btnSubmitCameraAttend");
       btn.disabled = true;
-      btn.innerText = "⏳ ĐANG XÁC NHẬN ĐIỂM DANH...";
+      btn.innerText = "⏳ ĐANG GHI NHẬN ĐIỂM DANH...";
+      document.getElementById("qrInlineStatusAlert").style.display = "none";
 
       fetch(GAS_API_URL, {
         method: "POST",
@@ -711,29 +738,28 @@
           session: scannedQrSession,
           slot: scannedQrSlot,
           sig: scannedQrSig,
-          idToken: googleIdToken,
-          mssv: mssv
+          idToken: googleIdToken
         })
       })
       .then(r => r.json())
       .then(res => {
         btn.disabled = false;
-        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
+        btn.innerText = "✓ BẤM ĐỂ CHECK-IN / CHECK-OUT";
         if (res.success) {
           document.getElementById("cameraQrAttendBox").style.display = "none";
+          document.getElementById("mssvSearchContainer").style.display = "block";
           if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          // Xóa tham số slot & sig trên URL để tránh reload bấm nhầm lại
           window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
           if (res.student) showRegisteredProfileCard(res.student);
           showAlert(res.message, "success");
         } else {
-          showAlert(res.message || "Điểm danh thất bại!", "danger");
+          showQrInlineAlert(res.message || "Điểm danh thất bại!", true);
         }
       })
       .catch(() => {
         btn.disabled = false;
-        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
-        showAlert("⚠️ Kết nối mạng bị gián đoạn, vui lòng bấm xác nhận lại!", "warning");
+        btn.innerText = "✓ BẤM ĐỂ CHECK-IN / CHECK-OUT";
+        showQrInlineAlert("⚠️ Mạng chập chờn, vui lòng bấm xác nhận lại!", true);
       });
     }
 
