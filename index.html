@@ -128,7 +128,7 @@
     <main class="main-center-wrapper">
     <div id="alertBox"></div>
 
-    <!-- CARD SINH VIÊN -->
+        <!-- CARD SINH VIÊN -->
     <div class="portal-card" id="studentPortalCard">
       <div class="robot-mascot-container" onclick="triggerRobotReaction()">
         <div class="robot-speech-bubble" id="robotSpeech"><span>👋 Xin chào! Mình là Robot AI hỗ trợ sinh viên UMP 🩺✨</span></div>
@@ -167,45 +167,12 @@
       </div>
 
       <div class="header-minimal">
-        <span class="header-sub-tag">ĐĂNG KÝ &amp; ĐIỂM DANH HOẠT ĐỘNG</span>
+        <span class="header-sub-tag" id="portalModeTag">ĐĂNG KÝ &amp; ĐIỂM DANH HOẠT ĐỘNG</span>
         <h1 class="program-heading" id="displayProgramTitle">ĐANG TẢI...</h1>
-      </div>
-
-      <!-- KHUNG ĐIỂM DANH NHANH KHI QUÉT QR BẰNG CAMERA THƯỜNG -->
-      <div class="camera-checkin-box" id="cameraQrAttendBox" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px;">
-          <span style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📷 ĐIỂM DANH HOẠT ĐỘNG</span>
-          <span id="qrExpiryCountdownBadge" style="font-size: 11px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 3px 10px; border-radius: 12px;">⏳ Còn 120s</span>
-        </div>
-
-        <div id="qrInlineStatusAlert" style="display: none; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 12px;"></div>
-
-        <!-- Bước 1 -->
-        <div style="margin-bottom: 12px;">
-          <div style="font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; text-transform: uppercase;">1. Tài khoản Gmail đã đăng ký</div>
-          <div id="googleSignInBtnContainer" style="min-height: 42px;"></div>
-          <div id="googleSignedInChip" style="display: none; background: #ffffff; border: 1.5px solid #34d399; border-radius: 12px; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-              <span style="width: 20px; height: 20px; border-radius: 50%; background: #10b981; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;">✓</span>
-              <span id="lblSignedGoogleEmail" style="font-size: 13px; font-weight: 800; color: #065f46; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">--</span>
-            </div>
-            <span style="font-size: 10px; font-weight: 800; background: #ecfdf5; color: #059669; padding: 2px 8px; border-radius: 8px; white-space: nowrap;">Đã xác thực</span>
-          </div>
-        </div>
-
-        <!-- Bước 2 -->
-        <div style="font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 6px; text-transform: uppercase;">2. Hoàn tất ghi nhận</div>
-        <button type="button" class="btn-submit-main btn-full" id="btnSubmitCameraAttend" onclick="submitCameraGoogleAttend()" style="margin-top: 0; font-size: 14px; padding: 14px;">
-          ✓ BẤM ĐỂ CHECK-IN / CHECK-OUT
-        </button>
-
-        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #bae6fd; text-align: center;">
-          <button type="button" onclick="switchFromQrToLookupMode()" style="background: none; border: none; color: #0284c7; font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer;">
-            Chưa đăng ký trước đó? Bấm vào đây để đăng ký / tra cứu MSSV
-          </button>
+        <div id="qrModeBannerPill" style="display: none; margin-top: 10px; background: #e0f2fe; border: 1.5px solid #7dd3fc; color: #0369a1; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 14px;">
+          📷 Đang mở từ mã QR Điểm danh • <span id="qrExpiryCountdownBadge" style="color: #b91c1c;">⏳ Còn 120s</span>
         </div>
       </div>
-
 
       <div class="alert-banner danger" id="noEventNoticeBox" style="display: none;">
         <span style="font-size: 18px;">⚠️</span>
@@ -219,19 +186,20 @@
         <span>⚠️</span>
         <div>
           <strong style="color: #854d0e;">CỔNG ĐĂNG KÝ TẠM ĐÓNG</strong><br/>
-          <span id="closedNoticeText" style="font-size: 11.5px;">Chương trình đã đủ số lượng hoặc kết thúc đăng ký. Sinh viên đã đăng ký vẫn có thể tra cứu hồ sơ tham gia.</span>
+          <span id="closedNoticeText" style="font-size: 11.5px;">Chương trình đã đủ số lượng hoặc kết thúc đăng ký. Sinh viên đã đăng ký vẫn có thể tra cứu &amp; điểm danh.</span>
         </div>
       </div>
 
+      <!-- BƯỚC 1: NHẬP MSSV ĐỂ KIỂM TRA THÔNG TIN -->
       <div class="form-group" id="mssvSearchContainer">
-        <label class="input-label" for="inputMSSV">TRA CỨU / ĐĂNG KÝ BẰNG MSSV</label>
+        <label class="input-label" for="inputMSSV">MÃ SỐ SINH VIÊN (MSSV)</label>
         <div class="input-row">
-          <input autocomplete="off" class="form-control-custom" id="inputMSSV" placeholder="Ví dụ: 2153010xxx..." type="text" onkeydown="if(event.key==='Enter') handleCheck()"/>
+          <input autocomplete="off" class="form-control-custom" id="inputMSSV" placeholder="Nhập MSSV của bạn..." type="text" onkeydown="if(event.key==='Enter') handleCheck()"/>
           <button class="btn-submit-main" id="btnCheck" onclick="handleCheck()"><span id="btnCheckIcon">🔍</span><span id="btnCheckText">Kiểm tra</span></button>
         </div>
       </div>
 
-      <!-- FORM ĐĂNG KÝ MỚI -->
+      <!-- FORM ĐĂNG KÝ MỚI (KHÓA CỨNG GMAIL SAU KHI LIÊN KẾT) -->
       <div class="result-card-box" id="regFormContainer" style="display: none;">
         <div class="result-badge-strip">
           <div class="result-lead-title"><span>✓</span> ĐÃ XÁC THỰC SINH VIÊN</div>
@@ -242,22 +210,22 @@
 
         <div class="verify-reminder-box">
           <span style="font-size: 16px;">🔒</span>
-          <div><strong>Xác thực tài khoản Gmail:</strong> Vui lòng liên kết <strong>01 tài khoản Gmail cá nhân duy nhất</strong>. Bạn sẽ dùng chính Gmail này để xác nhận Check-in &amp; Check-out khi quét mã QR tại hội trường.</div>
+          <div><strong>Xác thực tài khoản Gmail:</strong> Vui lòng liên kết <strong>01 tài khoản Gmail cá nhân duy nhất</strong>. Sau khi liên kết, tài khoản này sẽ được khóa cố định với MSSV của bạn để dùng cho bước điểm danh Check-in &amp; Check-out.</div>
         </div>
 
         <div style="border-top: 1px dashed #e2e8f0; padding-top: 14px;">
           <div class="form-group">
             <label class="input-label">LIÊN KẾT TÀI KHOẢN GMAIL CÁ NHÂN <span style="color: #ef4444;">*</span></label>
             <div id="regGoogleBtnContainer" style="min-height: 42px;"></div>
-            <div id="regGoogleSignedChip" style="display: none; background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 13px; padding: 11px 14px; align-items: center; justify-content: space-between; gap: 8px;">
+            <div id="regGoogleSignedChip" style="display: none; background: #ecfdf5; border: 1.5px solid #34d399; border-radius: 13px; padding: 11px 14px; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; user-select: none;">
               <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
                 <span style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;">✓</span>
                 <div style="min-width: 0;">
-                  <div style="font-size: 10.5px; font-weight: 800; color: #047857; text-transform: uppercase;">Đã liên kết tài khoản Gmail</div>
+                  <div style="font-size: 10.5px; font-weight: 800; color: #047857; text-transform: uppercase;">Đã liên kết cố định với Gmail</div>
                   <div id="lblRegSignedGmail" style="font-size: 13px; font-weight: 800; color: #064e3b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">--</div>
                 </div>
               </div>
-              <span style="font-size: 10.5px; font-weight: 800; background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 3px 9px; border-radius: 10px; white-space: nowrap;">🔒 Đã khóa</span>
+              <span style="font-size: 10.5px; font-weight: 800; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; padding: 3px 9px; border-radius: 10px; white-space: nowrap;">🔒 Đã khóa</span>
             </div>
           </div>
 
@@ -277,10 +245,10 @@
         </div>
       </div>
 
-      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ & TRẠNG THÁI CHECK-IN / CHECK-OUT -->
+      <!-- BƯỚC 2 & 3: HIỂN THỊ THÔNG TIN ĐĂNG KÝ + NÚT BẤM CHECK-IN / CHECK-OUT DẪN TỚI XÁC MINH EMAIL -->
       <div class="result-card-box" id="statusContainer" style="display: none;">
         <div class="result-badge-strip">
-          <div class="result-lead-title"><span>📋</span> HỒ SƠ THAM GIA HOẠT ĐỘNG</div>
+          <div class="result-lead-title"><span>📋</span> THÔNG TIN ĐĂNG KÝ HOẠT ĐỘNG</div>
           <div class="badge-actions-wrap">
             <div id="resAttend"></div>
             <button class="btn-feedback-trigger" onclick="openFeedbackModal()"><span>📢</span> Gửi phản hồi</button>
@@ -290,16 +258,18 @@
         <div class="student-meta-sub">MSSV: <strong id="resMssv" style="color: #0284c7;">--</strong> | Lớp: <span id="resClass">--</span> | Trường/khoa: <span id="resFaculty">--</span></div>
 
         <div class="info-grid-list">
-          <div class="info-grid-row"><span class="info-label">Email:</span><span class="info-value" id="resEmail">--</span></div>
+          <div class="info-grid-row"><span class="info-label">Email liên kết:</span><span class="info-value" id="resEmail" style="color: #047857;">--</span></div>
           <div class="info-grid-row"><span class="info-label">Số điện thoại:</span><span class="info-value" id="resPhone">--</span></div>
           <div class="info-grid-row" id="resSessionRow" style="display: none;"><span class="info-label">Lịch đăng ký:</span><span class="info-value" id="resSessions" style="color: #0284c7;">--</span></div>
           <div class="info-grid-row" style="border-top: 1px dashed #e2e8f0; padding-top: 8px;"><span class="info-label">Điểm / Đánh giá:</span><span class="info-value"><span class="score-pill" id="resScore">Chưa cập nhật</span></span></div>
         </div>
 
+        <!-- KHUNG ĐIỂM DANH 2 LƯỢT -->
         <div class="qr-action-panel">
-          <div style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 8px;">
-            📷 TRẠNG THÁI ĐIỂM DANH 2 LƯỢT
+          <div style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 10px;">
+            📷 ĐIỂM DANH HOẠT ĐỘNG
           </div>
+
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             <div class="attend-pill-box" id="boxStatusCheckin">
               <div style="font-size: 12px; font-weight: 800;">📲 Check-in</div>
@@ -310,8 +280,32 @@
               <div id="lblCheckoutTime" style="font-size: 11px; margin-top: 2px; font-weight: 600;">Chưa ghi nhận</div>
             </div>
           </div>
-          <div style="margin-top: 9px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
-            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại để quét mã QR tại hội trường vào đầu giờ (Check-in) và cuối giờ (Check-out), sau đó đăng nhập Gmail đã liên kết để xác nhận.
+
+          <!-- NÚT BẤM CHECK-IN / CHECK-OUT KHI MỞ TỪ CAMERA QUÉT QR -->
+          <div id="qrAttendTriggerArea" style="display: none; margin-top: 12px;">
+            <button type="button" class="btn-submit-main btn-full" id="btnStartEmailVerifyForQr" onclick="openQrEmailVerificationStep()" style="margin-top: 0; font-size: 14px; padding: 13px;">
+              📲 BẤM ĐỂ CHECK-IN →
+            </button>
+          </div>
+
+          <!-- BƯỚC 3: KHUNG XÁC MINH BẰNG GMAIL (HIỆN RA SAU KHI BẤM NÚT CHECK-IN / CHECK-OUT) -->
+          <div id="qrEmailVerifyStepBox" style="display: none; margin-top: 12px; background: #ffffff; border: 2px solid #38bdf8; border-radius: 14px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 6px;">
+              🔐 XÁC MINH TÀI KHOẢN GMAIL ĐỂ GHI NHẬN
+            </div>
+            <p style="font-size: 12px; color: #334155; line-height: 1.45; margin-bottom: 10px;">
+              Vui lòng đăng nhập đúng tài khoản <strong id="lblExpectedStudentEmail" style="color: #047857;">--</strong> để hoàn tất điểm danh:
+            </p>
+            <div id="qrInlineStatusAlert" style="display: none; border-radius: 10px; padding: 9px 11px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px;"></div>
+            <div id="googleSignInBtnContainer" style="min-height: 42px;"></div>
+            <div id="qrVerifyingSpinner" style="display: none; text-align: center; padding: 10px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
+              ⏳ Đang xác minh Gmail &amp; ghi nhận điểm danh...
+            </div>
+          </div>
+
+          <!-- HƯỚNG DẪN KHI MỞ TRANG BÌNH THƯỜNG (KHÔNG QUA CAMERA QR) -->
+          <div id="normalModeQrHint" style="margin-top: 10px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
+            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường, sau đó nhập MSSV và bấm nút Check-in / Check-out để xác minh Gmail.
           </div>
         </div>
 
@@ -480,6 +474,8 @@
 
     function clearAlert() { document.getElementById('alertBox').innerHTML = ''; }
 
+    const isOpenedFromCameraQr = Boolean(currentEvent && scannedQrSlot && scannedQrSig);
+
     function renderStudentAttendStatus(d) {
       const el = document.getElementById('resAttend');
       const boxIn = document.getElementById('boxStatusCheckin');
@@ -518,6 +514,33 @@
           lblOut.innerText = "Chưa ghi nhận";
         }
       }
+
+      // Điều khiển nút Check-in / Check-out khi mở link từ Camera QR
+      const triggerArea = document.getElementById('qrAttendTriggerArea');
+      const triggerBtn = document.getElementById('btnStartEmailVerifyForQr');
+      const verifyBox = document.getElementById('qrEmailVerifyStepBox');
+      const normalHint = document.getElementById('normalModeQrHint');
+
+      if (isOpenedFromCameraQr && triggerArea && triggerBtn) {
+        normalHint.style.display = 'none';
+        verifyBox.style.display = 'none';
+
+        if (!d.checkinTime) {
+          triggerArea.style.display = 'block';
+          triggerBtn.innerText = "📲 BẤM ĐỂ CHECK-IN →";
+          triggerBtn.style.background = "linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%)";
+        } else if (!d.checkoutTime) {
+          triggerArea.style.display = 'block';
+          triggerBtn.innerText = "🏁 BẤM ĐỂ CHECK-OUT →";
+          triggerBtn.style.background = "linear-gradient(135deg, #059669 0%, #047857 100%)";
+        } else {
+          triggerArea.style.display = 'none';
+        }
+      } else if (normalHint) {
+        if (triggerArea) triggerArea.style.display = 'none';
+        if (verifyBox) verifyBox.style.display = 'none';
+        normalHint.style.display = 'block';
+      }
     }
 
     function showRegisteredProfileCard(d) {
@@ -537,113 +560,46 @@
     }
 
     // =========================================================================
-    // GOOGLE SIGN-IN & XỬ LÝ QUÉT CAMERA THƯỜNG
+    // GOOGLE SIGN-IN (KHÓA CỨNG SAU KHI LIÊN KẾT & XÁC MINH LÚC CHECK-IN)
     // =========================================================================
-    function initGoogleSignInButton() {
+    let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" hoặc "QR_ATTEND"
+
+    function renderGoogleButtonInto(containerId, purpose) {
+      activeGoogleAuthPurpose = purpose;
+      const el = document.getElementById(containerId);
+      if (!el) return;
+
       if (!window.google || !google.accounts || !google.accounts.id) {
-        setTimeout(initGoogleSignInButton, 300);
+        setTimeout(() => renderGoogleButtonInto(containerId, purpose), 300);
         return;
       }
+
       google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleCredentialResponse
       });
 
-      ["googleSignInBtnContainer", "regGoogleBtnContainer"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.innerHTML = "";
-          google.accounts.id.renderButton(el, {
-            theme: "outline",
-            size: "large",
-            width: "100%",
-            text: "signin_with"
-          });
-        }
+      el.innerHTML = "";
+      const btnWidth = Math.min(360, Math.max(240, el.offsetWidth || 300));
+      google.accounts.id.renderButton(el, {
+        theme: "outline",
+        size: "large",
+        width: btnWidth,
+        text: "signin_with"
       });
     }
 
-    function handleGoogleCredentialResponse(response) {
-      if (!response || !response.credential) return;
-      googleIdToken = response.credential;
-      try {
-        const base64Url = googleIdToken.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const payload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-        googleSignedEmail = payload.email || "";
-      } catch (e) {
-        googleSignedEmail = "Tài khoản Google đã xác thực";
-      }
-
-      const qrBtn = document.getElementById("googleSignInBtnContainer");
-      const qrChip = document.getElementById("googleSignedInChip");
-      if (qrBtn && qrChip) {
-        qrBtn.style.display = "none";
-        document.getElementById("lblSignedGoogleEmail").innerText = googleSignedEmail;
-        qrChip.style.display = "flex";
-      }
-
+    function lockRegistrationGoogleUI(email) {
       const regBtn = document.getElementById("regGoogleBtnContainer");
       const regChip = document.getElementById("regGoogleSignedChip");
-      if (regBtn && regChip) {
+      if (regBtn) {
+        regBtn.innerHTML = ""; // Gỡ hẳn nút Google ra khỏi DOM để không thể bấm lại
         regBtn.style.display = "none";
-        document.getElementById("lblRegSignedGmail").innerText = googleSignedEmail;
+      }
+      if (regChip) {
+        document.getElementById("lblRegSignedGmail").innerText = email;
         regChip.style.display = "flex";
       }
-
-      showAlert(`✓ Đã liên kết thành công với tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
-    }
-
-    function resetGoogleAuth() {
-      googleIdToken = "";
-      googleSignedEmail = "";
-      if (document.getElementById("googleSignedInChip")) document.getElementById("googleSignedInChip").style.display = "none";
-      if (document.getElementById("googleSignInBtnContainer")) document.getElementById("googleSignInBtnContainer").style.display = "block";
-      if (document.getElementById("regGoogleSignedChip")) document.getElementById("regGoogleSignedChip").style.display = "none";
-      if (document.getElementById("regGoogleBtnContainer")) document.getElementById("regGoogleBtnContainer").style.display = "block";
-    }
-
-    function submitCameraGoogleAttend() {
-      if (!googleIdToken) {
-        return showAlert("Vui lòng bấm Đăng nhập bằng Google ở trên trước khi xác nhận!", "warning");
-      }
-
-      const btn = document.getElementById("btnSubmitCameraAttend");
-      btn.disabled = true;
-      btn.innerText = "⏳ ĐANG XÁC NHẬN ĐIỂM DANH...";
-
-      fetch(GAS_API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "googleCameraAttend",
-          event: currentEvent,
-          session: scannedQrSession,
-          slot: scannedQrSlot,
-          sig: scannedQrSig,
-          idToken: googleIdToken
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        btn.disabled = false;
-        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
-        if (res.success) {
-          document.getElementById("cameraQrAttendBox").style.display = "none";
-          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
-          if (res.student) showRegisteredProfileCard(res.student);
-          showAlert(res.message, "success");
-        } else {
-          showAlert(res.message || "Điểm danh thất bại!", "danger");
-        }
-      })
-      .catch(() => {
-        btn.disabled = false;
-        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
-        showAlert("⚠️ Kết nối mạng bị gián đoạn, vui lòng bấm xác nhận lại!", "warning");
-      });
     }
 
     function handleGoogleCredentialResponse(response) {
@@ -655,77 +611,47 @@
         const payload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
         googleSignedEmail = payload.email || "";
       } catch (e) {
-        googleSignedEmail = "Tài khoản Google đã xác thực";
+        googleSignedEmail = "";
       }
 
-      document.getElementById("googleSignInBtnContainer").style.display = "none";
-      document.getElementById("lblSignedGoogleEmail").innerText = googleSignedEmail;
-      document.getElementById("googleSignedInChip").style.display = "flex";
+      if (activeGoogleAuthPurpose === "REGISTER") {
+        // 1. Khóa cứng nút Google ở form đăng ký
+        lockRegistrationGoogleUI(googleSignedEmail);
+        showAlert(`✓ Đã liên kết cố định tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
+      } else if (activeGoogleAuthPurpose === "QR_ATTEND") {
+        // 2. Tự động gửi xác nhận Check-in / Check-out ngay sau khi xác minh Google xong
+        submitCameraGoogleAttendWithToken(googleIdToken);
+      }
     }
 
-    function resetGoogleAuth() {
-      googleIdToken = "";
-      googleSignedEmail = "";
-      document.getElementById("googleSignedInChip").style.display = "none";
-      document.getElementById("googleSignInBtnContainer").style.display = "block";
+    function openQrEmailVerificationStep() {
+      if (!currentRegisteredData) return;
+      document.getElementById("qrAttendTriggerArea").style.display = "none";
+      document.getElementById("qrEmailVerifyStepBox").style.display = "block";
+      document.getElementById("qrInlineStatusAlert").style.display = "none";
+      document.getElementById("lblExpectedStudentEmail").innerText = currentRegisteredData.email || "Gmail đã đăng ký";
+
+      // Bắt buộc chọn tài khoản Google để xác minh chính chủ ngay tại thời điểm điểm danh
+      renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
     }
 
-    function showQrInlineAlert(msg, isError = true) {
+    function showQrInlineAlert(msg) {
       const el = document.getElementById("qrInlineStatusAlert");
-      if (!el) return showAlert(msg, isError ? "danger" : "success");
+      if (!el) return showAlert(msg, "danger");
       el.style.display = "block";
-      el.style.background = isError ? "#fef2f2" : "#ecfdf5";
-      el.style.color = isError ? "#991b1b" : "#065f46";
-      el.style.border = isError ? "1.5px solid #fecaca" : "1.5px solid #a7f3d0";
+      el.style.background = "#fef2f2";
+      el.style.color = "#991b1b";
+      el.style.border = "1.5px solid #fecaca";
       el.innerText = msg;
     }
 
-    function switchFromQrToLookupMode() {
-      document.getElementById("cameraQrAttendBox").style.display = "none";
-      document.getElementById("mssvSearchContainer").style.display = "block";
-      if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-    }
+    function submitCameraGoogleAttendWithToken(idToken) {
+      if (!currentRegisteredData || !idToken) return;
 
-    function setupCameraQrModeIfPresent() {
-      if (!currentEvent || !scannedQrSlot || !scannedQrSig) return;
-
-      // Ẩn khung tra cứu MSSV bên dưới để tránh rối mắt khi quét QR điểm danh
-      document.getElementById("mssvSearchContainer").style.display = "none";
-      document.getElementById("cameraQrAttendBox").style.display = "block";
-      initGoogleSignInButton();
-
-      const slotMs = parseInt(scannedQrSlot, 10) * 8000;
-      const expireAt = slotMs + 120000; // 120 giây
-      const badge = document.getElementById("qrExpiryCountdownBadge");
-
-      const updateCountdown = () => {
-        const leftSec = Math.max(0, Math.ceil((expireAt - Date.now()) / 1000));
-        if (leftSec > 0) {
-          badge.innerText = `⏳ Còn ${leftSec}s`;
-          if (leftSec <= 20) {
-            badge.style.background = "#fee2e2";
-            badge.style.color = "#b91c1c";
-            badge.style.borderColor = "#fecaca";
-          }
-        } else {
-          badge.innerText = "⚠️ Đã hết hạn";
-          badge.style.background = "#fee2e2";
-          badge.style.color = "#b91c1c";
-          clearInterval(qrExpiryTimer);
-        }
-      };
-      updateCountdown();
-      qrExpiryTimer = setInterval(updateCountdown, 1000);
-    }
-
-    function submitCameraGoogleAttend() {
-      if (!googleIdToken) {
-        return showQrInlineAlert("⚠️ Vui lòng bấm Đăng nhập bằng Google ở Bước 1 trước!", true);
-      }
-
-      const btn = document.getElementById("btnSubmitCameraAttend");
-      btn.disabled = true;
-      btn.innerText = "⏳ ĐANG GHI NHẬN ĐIỂM DANH...";
+      const btnWrap = document.getElementById("googleSignInBtnContainer");
+      const spinner = document.getElementById("qrVerifyingSpinner");
+      btnWrap.style.display = "none";
+      spinner.style.display = "block";
       document.getElementById("qrInlineStatusAlert").style.display = "none";
 
       fetch(GAS_API_URL, {
@@ -738,29 +664,54 @@
           session: scannedQrSession,
           slot: scannedQrSlot,
           sig: scannedQrSig,
-          idToken: googleIdToken
+          mssv: currentRegisteredData.mssv,
+          idToken: idToken
         })
       })
       .then(r => r.json())
       .then(res => {
-        btn.disabled = false;
-        btn.innerText = "✓ BẤM ĐỂ CHECK-IN / CHECK-OUT";
+        spinner.style.display = "none";
         if (res.success) {
-          document.getElementById("cameraQrAttendBox").style.display = "none";
-          document.getElementById("mssvSearchContainer").style.display = "block";
+          document.getElementById("qrEmailVerifyStepBox").style.display = "none";
           if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+          const pill = document.getElementById("qrModeBannerPill");
+          if (pill) pill.style.display = "none";
           window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
           if (res.student) showRegisteredProfileCard(res.student);
           showAlert(res.message, "success");
         } else {
-          showQrInlineAlert(res.message || "Điểm danh thất bại!", true);
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
+          showQrInlineAlert(res.message || "Xác minh điểm danh thất bại!");
         }
       })
       .catch(() => {
-        btn.disabled = false;
-        btn.innerText = "✓ BẤM ĐỂ CHECK-IN / CHECK-OUT";
-        showQrInlineAlert("⚠️ Mạng chập chờn, vui lòng bấm xác nhận lại!", true);
+        spinner.style.display = "none";
+        btnWrap.style.display = "block";
+        showQrInlineAlert("⚠️ Kết nối mạng chập chờn, vui lòng bấm chọn lại tài khoản Google!");
       });
+    }
+
+    function setupCameraQrModeIfPresent() {
+      if (!isOpenedFromCameraQr) return;
+
+      document.getElementById("portalModeTag").innerText = "ĐIỂM DANH HOẠT ĐỘNG QUA MÃ QR";
+      const pill = document.getElementById("qrModeBannerPill");
+      if (pill) pill.style.display = "inline-block";
+
+      const slotMs = parseInt(scannedQrSlot, 10) * 8000;
+      const expireAt = slotMs + 120000; // 120 giây
+      const badge = document.getElementById("qrExpiryCountdownBadge");
+
+      const updateCountdown = () => {
+        const leftSec = Math.max(0, Math.ceil((expireAt - Date.now()) / 1000));
+        if (badge) {
+          badge.innerText = leftSec > 0 ? `⏳ Còn ${leftSec}s` : "⚠️ Mã QR đã hết hạn";
+        }
+        if (leftSec <= 0 && qrExpiryTimer) clearInterval(qrExpiryTimer);
+      };
+      updateCountdown();
+      qrExpiryTimer = setInterval(updateCountdown, 1000);
     }
 
     // =========================================================================
@@ -833,7 +784,6 @@
           triggerRobotReaction('happy');
           if (res.status === 'ALREADY_REGISTERED') {
             showRegisteredProfileCard(res.data);
-          // Trong handleCheck() nhánh else (chưa đăng ký):
           } else {
             foundStudent = res.data; currentRegisteredData = null;
             document.getElementById('regName').innerText = foundStudent.hoten || "--";
@@ -843,11 +793,14 @@
             document.getElementById('regPhone').value = '';
             document.querySelectorAll('input[name="regSession"]').forEach(cb => cb.checked = false);
             document.getElementById('regFormContainer').style.display = 'block';
-            initGoogleSignInButton();
+
+            // Nếu đã liên kết Gmail rồi thì giữ trạng thái khóa cứng, ngược lại hiện nút Google
             if (googleIdToken && googleSignedEmail) {
-              document.getElementById("regGoogleBtnContainer").style.display = "none";
-              document.getElementById("lblRegSignedGmail").innerText = googleSignedEmail;
-              document.getElementById("regGoogleSignedChip").style.display = "flex";
+              lockRegistrationGoogleUI(googleSignedEmail);
+            } else {
+              document.getElementById("regGoogleSignedChip").style.display = "none";
+              document.getElementById("regGoogleBtnContainer").style.display = "block";
+              renderGoogleButtonInto("regGoogleBtnContainer", "REGISTER");
             }
           }
         }).catch(() => { btn.disabled = false; inputEl.disabled = false; document.getElementById('btnCheckText').innerText = "Kiểm tra"; showAlert('Lỗi kết nối, vui lòng thử lại!', 'warning'); });
@@ -939,9 +892,11 @@
             btn.disabled = false; btnText.innerText = "XÁC NHẬN ĐĂNG KÝ →";
             closeConfirmRegModal();
             if (res.success) {
+              // Khóa vĩnh viễn token đăng ký sau khi đã ghi nhận thành công
+              googleIdToken = "";
               document.getElementById('regFormContainer').style.display = 'none';
               showRegisteredProfileCard(res.registeredData);
-              showAlert('🎉 Đăng ký thành công!', 'success');
+              showAlert('🎉 Đăng ký & khóa liên kết Gmail thành công!', 'success');
             } else {
               showAlert(res.message || "Đăng ký thất bại!", 'danger');
             }
