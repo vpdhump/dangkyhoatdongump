@@ -165,7 +165,7 @@
         <span class="header-sub-tag" id="portalModeTag">ĐĂNG KÝ &amp; ĐIỂM DANH HOẠT ĐỘNG</span>
         <h1 class="program-heading" id="displayProgramTitle">ĐANG TẢI...</h1>
         <div id="qrModeBannerPill" style="display: none; margin-top: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; color: #475569; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 14px;">
-          <span id="qrExpiryCountdownBadge" style="color: #b91c1c;">⏳ Hiệu lực QR: 120s</span>
+          <span id="qrExpiryCountdownBadge" style="color: #b91c1c;">⏳ Hiệu lực QR: 40s</span>
         </div>
       </div>
 
@@ -185,16 +185,27 @@
         </div>
       </div>
 
-      <!-- KHUNG ĐIỂM DANH 1 CHẠM KHI QUÉT QR (GMAIL + PASSKEY SINH TRẮC HỌC) -->
+      <!-- KHUNG ĐIỂM DANH KHI QUÉT QR (CHECK-OUT PASSKEY 1 CHẠM + CHECK-IN GMAIL) -->
       <div id="quickQrAttendCard" style="display: none; text-align: left; padding: 4px 0;">
-        <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-          <span>XÁC NHẬN BẰNG GMAIL ĐÃ ĐĂNG KÝ</span>
-          <span style="color: #0284c7;">🔐 Face ID / Vân tay</span>
+        <!-- NÚT CHECK-OUT NHANH CUỐI GIỜ BẰNG PASSKEY (KHÔNG CẦN CHỌN LẠI GMAIL) -->
+        <div style="margin-bottom: 14px;">
+          <div style="font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase; margin-bottom: 6px;">
+            CUỐI GIỜ (ĐÃ CHECK-IN BẰNG THIẾT BỊ NÀY)
+          </div>
+          <button type="button" id="btnPasskeyOnlyCheckout" onclick="executePasskeyOnlyCheckout()" class="btn-submit-main btn-full" style="margin-top: 0; background: linear-gradient(135deg, #059669 0%, #047857 100%); font-size: 13.5px; padding: 13px 16px;">
+            🏁 Check-out nhanh (Face ID / Vân tay)
+          </button>
         </div>
-        <div id="quickAttendInlineAlert" style="display: none; border-radius: 11px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
-        <div id="quickAttendGoogleBtn" style="min-height: 44px;"></div>
-        <div id="quickAttendSpinner" style="display: none; text-align: center; padding: 12px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
-          ⏳ Đang xác thực Gmail &amp; bảo mật thiết bị...
+
+        <div style="border-top: 1px dashed #e2e8f0; padding-top: 12px;">
+          <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 6px;">
+            ĐẦU GIỜ (CHECK-IN &amp; TẠO KHÓA BẢO MẬT)
+          </div>
+          <div id="quickAttendInlineAlert" style="display: none; border-radius: 11px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
+          <div id="quickAttendGoogleBtn" style="min-height: 44px;"></div>
+          <div id="quickAttendSpinner" style="display: none; text-align: center; padding: 12px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
+            ⏳ Đang xác thực sinh trắc học &amp; ghi nhận...
+          </div>
         </div>
 
         <div style="margin-top: 14px; text-align: center;">
@@ -319,7 +330,7 @@
 
           <!-- HƯỚNG DẪN KHI MỞ TRANG BÌNH THƯỜNG (KHÔNG QUA CAMERA QR) -->
           <div id="normalModeQrHint" style="margin-top: 10px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
-            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường vào đầu giờ (Check-in khóa thiết bị) và cuối giờ (Check-out xác thực sinh trắc học).
+            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường vào đầu giờ để check-in và cuối giờ để check-out.
           </div>
         </div>
 
@@ -406,15 +417,15 @@
       <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.55; color: #78350f;">
         <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Quy định điểm danh:</div>
         <ul style="padding-left: 18px; margin: 0;">
-          <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã hiệu lực 120 giây).</li>
-          <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in đầu giờ</strong> và <strong>Check-out cuối giờ</strong> bằng đúng Gmail đã liên kết.</li>
-          <li>Hệ thống khóa bảo mật sinh trắc học (Face ID / Vân tay) trên thiết bị lúc Check-in; bắt buộc dùng đúng thiết bị đó để Check-out cuối giờ.</li>
+          <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã hiệu lực 40 giây).</li>
+          <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in </strong> và <strong>Check-out </strong> bằng đúng Gmail đã đăng ký.</li>
+          <li>Hệ thống dùng sinh trắc học (Face ID/Dấu vân tay) để ghi nhận tham gia, đề nghị sử dụng cùng thiết bị để check-in và check-out.</li>
         </ul>
       </div>
 
       <label style="display: flex; align-items: flex-start; gap: 9px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.45; margin-bottom: 14px;">
         <input type="checkbox" id="chkAcceptRegRules" onchange="toggleFinalRegButton()" style="width: 17px; height: 17px; margin-top: 2px; accent-color: #0284c7; flex-shrink: 0; cursor: pointer;">
-        <span>Tôi đã kiểm tra chính xác thông tin cá nhân và cam kết thực hiện đầy đủ quy định điểm danh 2 lượt (Check-in &amp; Check-out).</span>
+        <span>Tôi đã kiểm tra chính xác thông tin cá nhân và cam kết thực hiện đầy đủ quy trình theo hướng dẫn.</span>
       </label>
 
       <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;">
@@ -598,11 +609,22 @@
       return arr.buffer;
     }
 
-    // Tạo Passkey gắn với chip bảo mật điện thoại lúc Check-in
+    // Tạo Passkey gắn với chip bảo mật điện thoại lúc Check-in (Khóa 1 thiết bị / 1 SV trong mỗi sự kiện)
     async function createDevicePasskeyForStudent(mssv, hoten, email) {
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-        return { passkeyId: "", passkeyMode: "UNSUPPORTED" };
+        throw new Error("🔒 Thiết bị/trình duyệt của bạn không hỗ trợ xác thực sinh trắc học (Passkey). Vui lòng ra bàn Ban Tổ chức / CTV trực để được điểm danh trực tiếp!");
       }
+
+      const storageKey = `ump_pk_bound_${currentEvent.trim().toLowerCase()}`;
+      try {
+        const existingBound = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (existingBound && existingBound.mssv && existingBound.mssv !== mssv) {
+          throw new Error(`🚫 Thiết bị này đã tạo khóa điểm danh cho MSSV ${existingBound.mssv} trong chương trình này. Mỗi điện thoại chỉ dùng cho 01 sinh viên — vui lòng dùng máy cá nhân hoặc ra bàn Ban Tổ chức!`);
+        }
+      } catch (e) {
+        if (e && e.message && e.message.startsWith("🚫")) throw e;
+      }
+
       try {
         const userIdBytes = new TextEncoder().encode(`${currentEvent}_${mssv}`);
         const cred = await navigator.credentials.create({
@@ -621,27 +643,38 @@
             authenticatorSelection: {
               authenticatorAttachment: "platform",
               userVerification: "required",
-              residentKey: "preferred"
+              residentKey: "required"
             },
-            timeout: 45000,
+            timeout: 35000,
             attestation: "none"
           }
         });
-        if (!cred || !cred.rawId) throw new Error("Không khởi tạo được khóa sinh trắc học!");
-        return { passkeyId: bufferToBase64Url(cred.rawId), passkeyMode: "CREATED" };
-      } catch (err) {
-        if (err && err.name === "NotAllowedError") {
-          throw new Error("Bạn đã hủy xác thực sinh trắc học (Face ID / Vân tay / Mật khẩu máy). Vui lòng xác thực để hoàn tất Check-in!");
+        if (!cred || !cred.rawId) {
+          throw new Error("🔒 Không khởi tạo được khóa sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
         }
-        return { passkeyId: "", passkeyMode: "UNSUPPORTED" };
+
+        const newPasskeyId = bufferToBase64Url(cred.rawId);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ mssv: mssv, passkeyId: newPasskeyId, ts: Date.now() }));
+        } catch (storageErr) {}
+
+        return { passkeyId: newPasskeyId, passkeyMode: "CREATED" };
+      } catch (err) {
+        if (err && err.message && (err.message.startsWith("🚫") || err.message.startsWith("🔒"))) throw err;
+        if (err && err.name === "NotAllowedError") {
+          throw new Error("Bạn đã hủy xác thực sinh trắc học (Face ID / Vân tay / Mật khẩu máy). Vui lòng xác thực hoặc ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+        }
+        throw new Error("🔒 Thiết bị chưa bật Face ID / Vân tay hoặc mật khẩu mở khóa máy (hoặc đang dùng Tab ẩn danh). Vui lòng ra bàn Ban Tổ chức / CTV trực để điểm danh trực tiếp!");
       }
     }
 
     // Xác thực lại đúng Passkey trên điện thoại lúc Check-out
     async function verifyDevicePasskeyForStudent(savedPasskeyId) {
-      if (!savedPasskeyId) return { passkeyId: "", passkeyMode: "NONE" };
+      if (!savedPasskeyId) {
+        throw new Error("🔒 Hồ sơ chưa có khóa sinh trắc học từ lượt Check-in đầu giờ. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ Check-out!");
+      }
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
-        throw new Error("Trình duyệt hiện tại không hỗ trợ Passkey sinh trắc học đã tạo lúc Check-in. Vui lòng mở bằng đúng trình duyệt lúc Check-in hoặc liên hệ bàn CTV!");
+        throw new Error("🔒 Trình duyệt hiện tại không hỗ trợ Passkey sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
       }
       try {
         const assertion = await navigator.credentials.get({
@@ -653,18 +686,99 @@
               id: base64UrlToBuffer(savedPasskeyId)
             }],
             userVerification: "required",
-            timeout: 45000
+            timeout: 35000
           }
         });
         if (!assertion || !assertion.rawId) {
-          throw new Error("Không xác thực được khóa sinh trắc học trên thiết bị!");
+          throw new Error("🔒 Không xác thực được khóa sinh trắc học trên thiết bị. Vui lòng ra bàn Ban Tổ chức / CTV trực!");
         }
         return { passkeyId: bufferToBase64Url(assertion.rawId), passkeyMode: "VERIFIED" };
       } catch (err) {
+        if (err && err.message && err.message.startsWith("🔒")) throw err;
         if (err && err.name === "NotAllowedError") {
-          throw new Error("🔒 Thiết bị này không khớp khóa sinh trắc học đã Check-in đầu giờ (hoặc bạn đã hủy Face ID / Vân tay). Không thể Check-out bằng máy khác!");
+          throw new Error("🔒 Thiết bị này không khớp khóa sinh trắc học đã Check-in đầu giờ (hoặc bạn đã hủy Face ID / Vân tay). Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
         }
-        throw new Error("🔒 Lỗi xác thực sinh trắc học: " + (err.message || "Vui lòng dùng đúng điện thoại lúc Check-in!"));
+        throw new Error("🔒 Lỗi xác thực sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+      }
+    }
+
+    // Check-out nhanh cuối giờ CHỈ DÙNG PASSKEY (không cần đăng nhập lại Gmail)
+    async function executePasskeyOnlyCheckout() {
+      const btnPasskey = document.getElementById("btnPasskeyOnlyCheckout");
+      const btnWrap = document.getElementById("quickAttendGoogleBtn");
+      const spinner = document.getElementById("quickAttendSpinner");
+      const alertEl = document.getElementById("quickAttendInlineAlert");
+
+      alertEl.style.display = "none";
+      if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
+        alertEl.innerText = "🔒 Thiết bị này không hỗ trợ Passkey sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ Check-out!";
+        alertEl.style.display = "block";
+        return;
+      }
+
+      if (btnPasskey) btnPasskey.disabled = true;
+      btnWrap.style.display = "none";
+      spinner.style.display = "block";
+      spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay trên thiết bị...";
+
+      try {
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge: randomChallengeBuffer(32),
+            rpId: window.location.hostname,
+            userVerification: "required",
+            timeout: 35000
+          }
+        });
+        if (!assertion || !assertion.rawId) {
+          throw new Error("🔒 Không tìm thấy khóa sinh trắc học trên thiết bị này. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+        }
+
+        const assertedId = bufferToBase64Url(assertion.rawId);
+        spinner.innerText = "⏳ Đang đối chiếu khóa bảo mật & ghi nhận Check-out...";
+
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "googleCameraAttend",
+            event: currentEvent,
+            session: scannedQrSession,
+            slot: scannedQrSlot,
+            sig: scannedQrSig,
+            passkeyOnlyCheckout: true,
+            passkeyId: assertedId
+          })
+        }).then(r => r.json());
+
+        spinner.style.display = "none";
+        if (btnPasskey) btnPasskey.disabled = false;
+
+        if (res.success) {
+          document.getElementById("quickQrAttendCard").style.display = "none";
+          document.getElementById("mssvSearchContainer").style.display = "block";
+          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+          const pill = document.getElementById("qrModeBannerPill");
+          if (pill) pill.style.display = "none";
+          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
+          if (res.student) showRegisteredProfileCard(res.student);
+          showAlert(res.message, "success");
+        } else {
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
+          alertEl.innerText = res.message || "Check-out thất bại! Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ.";
+          alertEl.style.display = "block";
+        }
+      } catch (err) {
+        spinner.style.display = "none";
+        if (btnPasskey) btnPasskey.disabled = false;
+        btnWrap.style.display = "block";
+        renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
+        alertEl.innerText = (err && err.name === "NotAllowedError")
+          ? "🔒 Thiết bị này chưa có khóa Passkey đã Check-in đầu giờ (hoặc bạn đã hủy Face ID / Vân tay). Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!"
+          : (err.message || "🔒 Lỗi xác thực sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực!");
+        alertEl.style.display = "block";
       }
     }
 
@@ -745,7 +859,7 @@
       }
     }
 
-    // Luồng điểm danh 1 chạm qua Gmail -> tự kiểm tra trạng thái Check-in / Check-out -> bật Face ID/Vân tay
+    // Luồng điểm danh qua Gmail -> kiểm tra trạng thái Check-in / Check-out -> bắt buộc Face ID/Vân tay
     async function executeQuickPasskeyAttend(idToken, signedEmail) {
       const btnWrap = document.getElementById("quickAttendGoogleBtn");
       const spinner = document.getElementById("quickAttendSpinner");
@@ -771,14 +885,8 @@
           spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để khóa thiết bị lúc Check-in...";
           pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
         } else if (!challengeRes.checkoutTime) {
-          if (challengeRes.passkeyId) {
-            spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
-            pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
-          } else {
-            // Khách walk-in được CTV thêm lúc đầu giờ nên chưa có Passkey -> tạo Passkey ngay lúc này
-            spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay trên thiết bị...";
-            pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
-          }
+          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
+          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
         }
 
         spinner.innerText = "⏳ Đang ghi nhận điểm danh lên hệ thống...";
@@ -830,7 +938,7 @@
       document.getElementById("qrInlineStatusAlert").style.display = "none";
       document.getElementById("lblExpectedStudentEmail").innerText = currentRegisteredData.email
         ? currentRegisteredData.email
-        : "tài khoản Gmail cá nhân của bạn (hệ thống sẽ khóa cố định sau khi chọn)";
+        : "tài khoản Gmail cá nhân của bạn";
 
       renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
     }
@@ -870,13 +978,8 @@
           spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để khóa thiết bị lúc Check-in...";
           pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
         } else if (!challengeRes.checkoutTime) {
-          if (challengeRes.passkeyId) {
-            spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
-            pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
-          } else {
-            spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay trên thiết bị...";
-            pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
-          }
+          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
+          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
         }
 
         spinner.innerText = "⏳ Đang ghi nhận điểm danh...";
@@ -941,7 +1044,7 @@
       renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
 
       const slotMs = parseInt(scannedQrSlot, 10) * 8000;
-      const expireAt = slotMs + 120000;
+      const expireAt = slotMs + 40000; // 40 giây khớp CAMERA_QR_VALID_SECONDS = 40
       const badge = document.getElementById("qrExpiryCountdownBadge");
 
       const updateCountdown = () => {
@@ -1026,11 +1129,11 @@
           if (res.status === 'ALREADY_REGISTERED') {
             showRegisteredProfileCard(res.data);
           } else {
-            // Chặn tự đăng ký mới qua link QR để tránh giành ghế của người đã đăng ký trước
+            // Chặn tự đăng ký mới qua link QR để tránh giành ghế -> mời ra bàn BTC
             if (isOpenedFromCameraQr) {
               triggerRobotReaction('sad');
               return showAlert(
-                `⚠️ MSSV ${cleanMSSV} (${res.data.hoten}) chưa có trong danh sách đăng ký chương trình này. Vui lòng liên hệ Ban Tổ chức / Cộng tác viên tại bàn trực để được hỗ trợ!`,
+                `⚠️ MSSV ${cleanMSSV} (${res.data.hoten}) chưa có trong danh sách đăng ký chương trình này. Vui lòng ra bàn Ban Tổ chức / Cộng tác viên trực để được hỗ trợ!`,
                 'warning'
               );
             }
