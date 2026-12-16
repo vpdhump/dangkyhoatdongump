@@ -615,11 +615,31 @@
       }
 
       if (activeGoogleAuthPurpose === "REGISTER") {
-        // 1. Khóa cứng nút Google ở form đăng ký
-        lockRegistrationGoogleUI(googleSignedEmail);
-        showAlert(`✓ Đã liên kết cố định tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
+        const regBtn = document.getElementById("regGoogleBtnContainer");
+        if (regBtn) {
+          regBtn.innerHTML = `<div style="padding: 11px; text-align: center; font-size: 12.5px; font-weight: 800; color: #0284c7; background: #f0f9ff; border: 1.5px dashed #7dd3fc; border-radius: 12px;">⏳ Đang kiểm tra tài khoản ${googleSignedEmail}...</div>`;
+        }
+
+        fetch(`${GAS_API_URL}?action=checkEmailInEvent&event=${encodeURIComponent(currentEvent)}&email=${encodeURIComponent(googleSignedEmail)}`, { redirect: "follow" })
+          .then(r => r.json())
+          .then(res => {
+            if (res.success && res.isUsed) {
+              // Email đã tồn tại trong sự kiện -> xóa token & mở lại nút Google để chọn tài khoản khác
+              googleIdToken = "";
+              googleSignedEmail = "";
+              showAlert(res.message, "danger");
+              renderGoogleButtonInto("regGoogleBtnContainer", "REGISTER");
+            } else {
+              // Email hợp lệ -> khóa cố định ngay
+              lockRegistrationGoogleUI(googleSignedEmail);
+              showAlert(`✓ Đã liên kết cố định tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
+            }
+          })
+          .catch(() => {
+            // Dự phòng khi mạng chập chờn (lúc bấm Đăng ký backend vẫn sẽ chặn lần 2)
+            lockRegistrationGoogleUI(googleSignedEmail);
+          });
       } else if (activeGoogleAuthPurpose === "QR_ATTEND") {
-        // 2. Tự động gửi xác nhận Check-in / Check-out ngay sau khi xác minh Google xong
         submitCameraGoogleAttendWithToken(googleIdToken);
       }
     }
