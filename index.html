@@ -187,15 +187,30 @@
 
       <!-- KHUNG ĐIỂM DANH 1 CHẠM KHI QUÉT QR -->
       <div id="quickGpsCheckoutCard" style="display: none; text-align: left; padding: 4px 0;">
-        <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-          <span>XÁC NHẬN BẰNG GMAIL ĐÃ ĐĂNG KÝ</span>
-          <span style="color: #0284c7;">📍 Check-out yêu cầu GPS</span>
+        <!-- BƯỚC 1: NÚT CHỦ ĐỘNG XIN QUYỀN CHIA SẺ VỊ TRÍ (BẮT BUỘC ĐỂ SAFARI IPHONE BẬT POPUP GPS) -->
+        <div style="margin-bottom: 12px;">
+          <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 6px;">
+            1. CHIA SẺ VỊ TRÍ ĐỊNH VỊ (GPS ≤ 100M)
+          </div>
+          <button type="button" id="btnRequestGpsQuick" onclick="handleManualGpsShare('QUICK')" class="btn-submit-main btn-full" style="margin-top: 0; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 13px; padding: 11px 14px;">
+            📍 Bấm để bật &amp; chia sẻ vị trí
+          </button>
+          <div id="gpsQuickReadyChip" style="display: none; background: #ecfdf5; border: 1.5px solid #34d399; border-radius: 12px; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 12.5px; font-weight: 800; color: #065f46;">✓ Đã bật chia sẻ vị trí định vị</span>
+            <button type="button" onclick="handleManualGpsShare('QUICK')" style="background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 8px; cursor: pointer;">Cập nhật lại</button>
+          </div>
+        </div>
+
+        <!-- BƯỚC 2: XÁC NHẬN GMAIL -->
+        <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 6px;">
+          2. XÁC NHẬN BẰNG GMAIL ĐÃ ĐĂNG KÝ
         </div>
         <div id="quickCheckoutInlineAlert" style="display: none; border-radius: 11px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
         <div id="quickCheckoutGoogleBtn" style="min-height: 44px;"></div>
         <div id="quickCheckoutSpinner" style="display: none; text-align: center; padding: 12px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
-          ⏳ Đang xác thực Gmail &amp; định vị GPS...
+          ⏳ Đang xác thực Gmail &amp; ghi nhận điểm danh...
         </div>
+
         <div style="margin-top: 14px; text-align: center;">
           <button type="button" onclick="showMssvFallbackBox()" style="background: none; border: none; color: #0284c7; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;">
             Bạn quên email liên kết? Bấm vào đây để tra cứu
@@ -468,6 +483,7 @@
     let googleIdToken = "", googleSignedEmail = "";
     let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" | "QR_ATTEND" | "QUICK_CHECKOUT"
     let qrExpiryTimer = null;
+    let cachedGpsCoords = null;
 
     let ctvSession = { code: "", name: "", salt: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
     let qrTimerInterval = null, currentQrSlot = -1;
@@ -581,14 +597,51 @@
           return reject("Trình duyệt không hỗ trợ định vị GPS!");
         }
         navigator.geolocation.getCurrentPosition(
-          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-          err => {
-            if (err.code === 1) reject("Bạn đã từ chối chia sẻ vị trí. Vui lòng bật quyền Vị trí (Location) cho trình duyệt và thử lại!");
-            else reject("Không lấy được tọa độ GPS (hãy bật Định vị trên điện thoại và đứng gần cửa sổ/cửa ra vào).");
+          pos => {
+            cachedGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, ts: Date.now() };
+            resolve(cachedGpsCoords);
           },
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+          err => {
+            if (err.code === 1) {
+              reject("Quyền Vị trí đang bị chặn. Trên iPhone: vào Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị → bật cho Safari/Chrome (hoặc bấm biểu tượng AA / ổ khóa trên thanh địa chỉ → Cài đặt trang web → Vị trí: Cho phép).");
+            } else {
+              reject("Không lấy được tọa độ GPS. Hãy bật Định vị trên điện thoại và bấm lại nút chia sẻ vị trí!");
+            }
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
         );
       });
+    }
+
+    async function handleManualGpsShare(contextMode) {
+      const btn = document.getElementById("btnRequestGpsQuick");
+      const chip = document.getElementById("gpsQuickReadyChip");
+      const alertEl = document.getElementById("quickCheckoutInlineAlert");
+
+      if (alertEl) alertEl.style.display = "none";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Đang xin quyền định vị từ điện thoại...";
+      }
+
+      try {
+        await requestBrowserGpsCoords();
+        if (btn) btn.style.display = "none";
+        if (chip) chip.style.display = "flex";
+      } catch (errMsg) {
+        if (btn) {
+          btn.disabled = false;
+          btn.style.display = "inline-flex";
+          btn.innerText = "📍 Bấm để bật & chia sẻ vị trí";
+        }
+        if (chip) chip.style.display = "none";
+        if (alertEl) {
+          alertEl.innerText = "📍 " + errMsg;
+          alertEl.style.display = "block";
+        } else {
+          showAlert("📍 " + errMsg, "danger");
+        }
+      }
     }
 
     function renderGoogleButtonInto(containerId, purpose) {
@@ -668,69 +721,6 @@
       }
     }
 
-    async function executeQuickGpsCheckout(idToken) {
-      const btnWrap = document.getElementById("quickCheckoutGoogleBtn");
-      const spinner = document.getElementById("quickCheckoutSpinner");
-      const alertEl = document.getElementById("quickCheckoutInlineAlert");
-
-      btnWrap.style.display = "none";
-      spinner.style.display = "block";
-      alertEl.style.display = "none";
-
-      let coords = {};
-      try {
-        coords = await requestBrowserGpsCoords();
-      } catch (gpsErr) {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
-        alertEl.innerText = "📍 " + gpsErr;
-        alertEl.style.display = "block";
-        return;
-      }
-
-      fetch(GAS_API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "googleCameraAttend",
-          event: currentEvent,
-          session: scannedQrSession,
-          slot: scannedQrSlot,
-          sig: scannedQrSig,
-          lat: coords.lat,
-          lng: coords.lng,
-          idToken: idToken
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        spinner.style.display = "none";
-        if (res.success) {
-          document.getElementById("quickGpsCheckoutCard").style.display = "none";
-          document.getElementById("mssvSearchContainer").style.display = "block";
-          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          const pill = document.getElementById("qrModeBannerPill");
-          if (pill) pill.style.display = "none";
-          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
-          if (res.student) showRegisteredProfileCard(res.student);
-          showAlert(res.message, "success");
-        } else {
-          btnWrap.style.display = "block";
-          renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
-          alertEl.innerText = res.message || "Điểm danh thất bại!";
-          alertEl.style.display = "block";
-        }
-      })
-      .catch(() => {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        alertEl.innerText = "⚠️ Kết nối mạng gián đoạn, vui lòng thử lại!";
-        alertEl.style.display = "block";
-      });
-    }
-
     function openQrEmailVerificationStep() {
       if (!currentRegisteredData) return;
       document.getElementById("qrAttendTriggerArea").style.display = "none";
@@ -767,7 +757,9 @@
       if (isCheckingOut) {
         spinner.innerText = "📍 Đang lấy vị trí định vị (GPS) & xác minh...";
         try {
-          coords = await requestBrowserGpsCoords();
+          coords = (cachedGpsCoords && (Date.now() - cachedGpsCoords.ts) < 120000)
+            ? cachedGpsCoords
+            : await requestBrowserGpsCoords();
         } catch (gpsErr) {
           spinner.style.display = "none";
           btnWrap.style.display = "block";
@@ -1055,6 +1047,75 @@
           });
       };
       sendReq(1);
+    }
+
+    async function executeQuickGpsCheckout(idToken) {
+      const btnWrap = document.getElementById("quickCheckoutGoogleBtn");
+      const spinner = document.getElementById("quickCheckoutSpinner");
+      const alertEl = document.getElementById("quickCheckoutInlineAlert");
+
+      btnWrap.style.display = "none";
+      spinner.style.display = "block";
+      alertEl.style.display = "none";
+
+      let coords = (cachedGpsCoords && (Date.now() - cachedGpsCoords.ts) < 120000) ? cachedGpsCoords : null;
+      if (!coords) {
+        try {
+          coords = await requestBrowserGpsCoords();
+          const btnGps = document.getElementById("btnRequestGpsQuick");
+          const chipGps = document.getElementById("gpsQuickReadyChip");
+          if (btnGps) btnGps.style.display = "none";
+          if (chipGps) chipGps.style.display = "flex";
+        } catch (gpsErr) {
+          spinner.style.display = "none";
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
+          alertEl.innerText = "📍 " + gpsErr;
+          alertEl.style.display = "block";
+          return;
+        }
+      }
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "googleCameraAttend",
+          event: currentEvent,
+          session: scannedQrSession,
+          slot: scannedQrSlot,
+          sig: scannedQrSig,
+          lat: coords.lat,
+          lng: coords.lng,
+          idToken: idToken
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        spinner.style.display = "none";
+        if (res.success) {
+          document.getElementById("quickGpsCheckoutCard").style.display = "none";
+          document.getElementById("mssvSearchContainer").style.display = "block";
+          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+          const pill = document.getElementById("qrModeBannerPill");
+          if (pill) pill.style.display = "none";
+          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
+          if (res.student) showRegisteredProfileCard(res.student);
+          showAlert(res.message, "success");
+        } else {
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
+          alertEl.innerText = res.message || "Điểm danh thất bại!";
+          alertEl.style.display = "block";
+        }
+      })
+      .catch(() => {
+        spinner.style.display = "none";
+        btnWrap.style.display = "block";
+        alertEl.innerText = "⚠️ Kết nối mạng gián đoạn, vui lòng thử lại!";
+        alertEl.style.display = "block";
+      });
     }
 
     // =========================================================================
