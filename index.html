@@ -270,7 +270,30 @@
         </div>
       </div>
 
-      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ + NÚT BẤM CHECK-IN / CHECK-OUT DẪN TỚI XÁC MINH EMAIL -->
+      <!-- THẺ XÁC NHẬN TỐI GIẢN KHI TRA CỨU (CHƯA ĐĂNG NHẬP GOOGLE - CHỈ HIỆN MSSV & HỌ TÊN) -->
+      <div class="result-card-box" id="lockedRegisteredCard" style="display: none;">
+        <div class="result-badge-strip">
+          <div class="result-lead-title" style="color: #059669;"><span>✓</span> ĐÃ ĐĂNG KÝ THÀNH CÔNG</div>
+          <span class="status-badge badge-attended">Đã ghi nhận</span>
+        </div>
+        <div class="student-highlight-name" id="lockedRegTitle" style="font-size: 16px; margin-bottom: 12px;">--</div>
+
+        <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 13px;">
+          <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 5px;">
+            🔐 XEM HỒ SƠ CHI TIẾT &amp; ĐIỂM DANH
+          </div>
+          <p style="font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 10px;">
+            Đăng nhập đúng Gmail <strong id="lblMaskedProfileEmail" style="color: #0284c7;">--</strong> để xem thông tin chi tiết, trạng thái điểm danh hoặc gửi phản hồi:
+          </p>
+          <div id="profileUnlockAlert" style="display: none; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-bottom: 9px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;"></div>
+          <div id="profileUnlockGoogleBtn" style="min-height: 42px;"></div>
+          <div id="profileUnlockSpinner" style="display: none; text-align: center; padding: 8px; font-size: 12px; font-weight: 800; color: #0284c7;">
+            ⏳ Đang xác minh tài khoản Google...
+          </div>
+        </div>
+      </div>
+
+      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ ĐẦY ĐỦ + NÚT BẤM CHECK-IN / CHECK-OUT DẪN TỚI XÁC MINH EMAIL -->
       <div class="result-card-box" id="statusContainer" style="display: none;">
         <div class="result-badge-strip">
           <div class="result-lead-title"><span>📋</span> THÔNG TIN ĐĂNG KÝ HOẠT ĐỘNG</div>
@@ -478,7 +501,7 @@
     let foundStudent = null, currentRegisteredData = null, eventSessionOptions = [], selectedFileObject = null;
     let pendingRegisterPayload = null;
     let googleIdToken = "", googleSignedEmail = "";
-    let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" | "QR_ATTEND" | "QUICK_ATTEND"
+    let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" | "QR_ATTEND" | "QUICK_ATTEND" | "PROFILE_UNLOCK"
     let qrExpiryTimer = null;
 
     let ctvSession = { code: "", name: "", salt: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
@@ -567,8 +590,23 @@
       }
     }
 
+    function showLockedRegisteredCard(d) {
+      currentRegisteredData = d;
+      document.getElementById('statusContainer').style.display = 'none';
+      document.getElementById('lockedRegTitle').innerText = `${d.mssv} - ${d.hoten}`;
+      document.getElementById('lblMaskedProfileEmail').innerText = d.maskedEmail
+        ? `(${d.maskedEmail})`
+        : "đã liên kết";
+      document.getElementById('profileUnlockAlert').style.display = 'none';
+      document.getElementById('profileUnlockGoogleBtn').style.display = 'block';
+      document.getElementById('profileUnlockSpinner').style.display = 'none';
+      document.getElementById('lockedRegisteredCard').style.display = 'block';
+      renderGoogleButtonInto("profileUnlockGoogleBtn", "PROFILE_UNLOCK");
+    }
+
     function showRegisteredProfileCard(d) {
       currentRegisteredData = d;
+      document.getElementById('lockedRegisteredCard').style.display = 'none';
       document.getElementById('resName').innerText = d.hoten || "--";
       document.getElementById('resMssv').innerText = d.mssv || "--";
       document.getElementById('resClass').innerText = d.lop || "--";
@@ -856,7 +894,51 @@
         executeQuickPasskeyAttend(googleIdToken, googleSignedEmail);
       } else if (activeGoogleAuthPurpose === "QR_ATTEND") {
         submitCameraGoogleAttendWithToken(googleIdToken, googleSignedEmail);
+      } else if (activeGoogleAuthPurpose === "PROFILE_UNLOCK") {
+        unlockFullStudentProfile(googleIdToken);
       }
+    }
+
+    function unlockFullStudentProfile(idToken) {
+      if (!currentRegisteredData || !idToken) return;
+      const btnWrap = document.getElementById("profileUnlockGoogleBtn");
+      const spinner = document.getElementById("profileUnlockSpinner");
+      const alertEl = document.getElementById("profileUnlockAlert");
+
+      btnWrap.style.display = "none";
+      spinner.style.display = "block";
+      alertEl.style.display = "none";
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "verifyProfileGoogle",
+          event: currentEvent,
+          mssv: currentRegisteredData.mssv,
+          idToken: idToken
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        spinner.style.display = "none";
+        if (res.success && res.data) {
+          showRegisteredProfileCard(res.data);
+          showAlert("✓ Đã xác minh chính chủ!", "success");
+        } else {
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("profileUnlockGoogleBtn", "PROFILE_UNLOCK");
+          alertEl.innerText = res.message || "Tài khoản Gmail không khớp với hồ sơ này!";
+          alertEl.style.display = "block";
+        }
+      })
+      .catch(() => {
+        spinner.style.display = "none";
+        btnWrap.style.display = "block";
+        alertEl.innerText = "⚠️ Lỗi kết nối mạng, vui lòng thử lại!";
+        alertEl.style.display = "block";
+      });
     }
 
     // Luồng điểm danh qua Gmail -> kiểm tra trạng thái Check-in / Check-out -> bắt buộc Face ID/Vân tay
@@ -1112,6 +1194,7 @@
 
       clearAlert();
       document.getElementById('regFormContainer').style.display = 'none';
+      document.getElementById('lockedRegisteredCard').style.display = 'none';
       document.getElementById('statusContainer').style.display = 'none';
       const btn = document.getElementById('btnCheck');
       btn.disabled = true; inputEl.disabled = true;
@@ -1127,7 +1210,11 @@
 
           triggerRobotReaction('happy');
           if (res.status === 'ALREADY_REGISTERED') {
-            showRegisteredProfileCard(res.data);
+            if (res.isLocked) {
+              showLockedRegisteredCard(res.data);
+            } else {
+              showRegisteredProfileCard(res.data);
+            }
           } else {
             // Chặn tự đăng ký mới qua link QR để tránh giành ghế -> mời ra bàn BTC
             if (isOpenedFromCameraQr) {
