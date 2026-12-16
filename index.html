@@ -8,7 +8,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { min-height: 100vh; width: 100%; background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(224, 242, 254, 0.7) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(238, 242, 255, 0.6) 0px, transparent 50%), linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px; color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 20px; }
@@ -39,7 +39,6 @@
     .header-minimal { margin: 6px 0 22px; }
     .header-sub-tag { font-size: 11.5px; font-weight: 800; color: #0284c7; letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 8px; display: inline-block; background: #f0f9ff; padding: 4px 12px; border-radius: 12px; border: 1px solid #e0f2fe; }
     .program-heading { font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.45; text-align: center; text-transform: uppercase; white-space: pre-line; text-wrap: balance; max-width: 95%; margin: 0 auto; }
-    .location-badge-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 4px 12px; border-radius: 12px; }
     .alert-banner { border-radius: 14px; padding: 12px 16px; font-size: 12.5px; font-weight: 600; line-height: 1.45; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; text-align: left; }
     .alert-banner.warning { background: #fefce8; color: #854d0e; border: 1px solid #fef08a; }
     .alert-banner.danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
@@ -59,7 +58,7 @@
     .email-input-field { flex: 1; border: none !important; background: transparent !important; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #0f172a; outline: none; min-width: 0; }
     .email-domain-addon { background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 13px; padding: 0 14px; display: flex; align-items: center; border-left: 1.5px solid #bae6fd; white-space: nowrap; }
     .btn-submit-main { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 12px 20px; border-radius: 13px; border: none; cursor: pointer; box-shadow: 0 6px 18px -3px rgba(29, 104, 245, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
-    .btn-submit-main:disabled, .btn-submit-main.btn-loading { opacity: 0.85; cursor: not-allowed !important; }
+    .btn-submit-main:disabled { opacity: 0.7; cursor: not-allowed !important; }
     .btn-full { width: 100%; padding: 13px; margin-top: 8px; font-size: 14px; }
     .result-card-box { background: #ffffff; border-radius: 18px; padding: 20px 18px; border: 1.5px solid #e0f2fe; box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.08); margin-top: 18px; text-align: left; }
     .result-badge-strip { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
@@ -77,10 +76,10 @@
     .info-value { font-weight: 700; color: #0f172a; text-align: right; word-break: break-word; }
     .score-pill { background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 3px 8px; border-radius: 8px; font-size: 12.5px; display: inline-block; }
     .qr-action-panel { margin-top: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 14px; }
-    .btn-qr-scan { width: 100%; padding: 11px 10px; border-radius: 12px; border: none; font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-    .btn-qr-scan.checkin { background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%); color: #ffffff; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25); }
-    .btn-qr-scan.checkout { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25); }
-    .btn-qr-scan.done { background: #dcfce7; color: #15803d; border: 1px solid #86efac; cursor: default; }
+    .attend-pill-box { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #ffffff; text-align: center; }
+    .attend-pill-box.done { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .camera-checkin-box { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #38bdf8; border-radius: 18px; padding: 18px 16px; margin-bottom: 18px; text-align: left; box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.16); }
+    .google-user-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffffff; border: 1.5px solid #bae6fd; padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #0f172a; }
     .time-stamp-note { font-size: 11px; color: #94a3b8; text-align: right; margin-top: 8px; font-weight: 500; }
     .ctv-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 14px; margin-bottom: 16px; }
     .ctv-tab-btn { padding: 10px 8px; border: none; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; background: transparent; color: #475569; }
@@ -92,7 +91,6 @@
     .ctv-stat-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; text-align: center; }
     .ctv-list-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
     .ctv-sv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
-    .ctv-sv-row.checked { background: #f0fdf4; border-color: #bbf7d0; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; visibility: hidden; transition: all 0.25s ease; }
     .modal-overlay.active { opacity: 1; visibility: visible; }
     .modal-card { background: #ffffff; width: 100%; max-width: 440px; border-radius: 22px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); padding: 24px 22px; text-align: left; }
@@ -173,6 +171,37 @@
         <h1 class="program-heading" id="displayProgramTitle">ĐANG TẢI...</h1>
       </div>
 
+      <!-- KHUNG ĐIỂM DANH NHANH KHI QUÉT QR BẰNG CAMERA THƯỜNG -->
+      <div class="camera-checkin-box" id="cameraQrAttendBox" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap;">
+          <span style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📷 XÁC NHẬN ĐIỂM DANH TỪ MÃ QR</span>
+          <span id="qrExpiryCountdownBadge" style="font-size: 11px; font-weight: 800; background: #fee2e2; color: #b91c1c; padding: 3px 10px; border-radius: 12px;">⏳ Hiệu lực: 60s</span>
+        </div>
+        <p style="font-size: 12px; color: #334155; line-height: 1.45; margin-bottom: 12px;">
+          Vui lòng <strong>đăng nhập bằng Gmail</strong> và <strong>nhập MSSV</strong> để hoàn tất điểm danh (mỗi tài khoản Google chỉ gắn với 01 MSSV duy nhất).
+        </p>
+
+        <!-- Bước 1: Đăng nhập Google 1 chạm -->
+        <div style="margin-bottom: 12px;">
+          <label class="input-label">BƯỚC 1: XÁC THỰC TÀI KHOẢN GOOGLE <span style="color: #ef4444;">*</span></label>
+          <div id="googleSignInBtnContainer" style="min-height: 40px;"></div>
+          <div id="googleSignedInChip" class="google-user-chip" style="display: none;">
+            <span style="color: #059669;">✓ <span id="lblSignedGoogleEmail">--</span></span>
+            <button type="button" onclick="resetGoogleAuth()" style="background: #f1f5f9; border: none; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer;">Đổi tài khoản</button>
+          </div>
+        </div>
+
+        <!-- Bước 2: Nhập MSSV -->
+        <div style="margin-bottom: 12px;">
+          <label class="input-label" for="qrConfirmMssvInput">BƯỚC 2: NHẬP MÃ SỐ SINH VIÊN (MSSV) <span style="color: #ef4444;">*</span></label>
+          <input type="text" id="qrConfirmMssvInput" class="form-control-custom" placeholder="Ví dụ: 2153010xxx..." style="background: #ffffff;" onkeydown="if(event.key==='Enter') submitCameraGoogleAttend()"/>
+        </div>
+
+        <button type="button" class="btn-submit-main btn-full" id="btnSubmitCameraAttend" onclick="submitCameraGoogleAttend()" style="margin-top: 2px;">
+          XÁC NHẬN ĐIỂM DANH NGAY ✓
+        </button>
+      </div>
+
       <div class="alert-banner danger" id="noEventNoticeBox" style="display: none;">
         <span style="font-size: 18px;">⚠️</span>
         <div>
@@ -185,12 +214,12 @@
         <span>⚠️</span>
         <div>
           <strong style="color: #854d0e;">CỔNG ĐĂNG KÝ TẠM ĐÓNG</strong><br/>
-          <span id="closedNoticeText" style="font-size: 11.5px;">Chương trình đã đủ số lượng hoặc kết thúc đăng ký. Sinh viên đã đăng ký vẫn có thể tra cứu &amp; quét QR điểm danh.</span>
+          <span id="closedNoticeText" style="font-size: 11.5px;">Chương trình đã đủ số lượng hoặc kết thúc đăng ký. Sinh viên đã đăng ký vẫn có thể tra cứu hồ sơ tham gia.</span>
         </div>
       </div>
 
       <div class="form-group" id="mssvSearchContainer">
-        <label class="input-label" for="inputMSSV">MÃ SỐ SINH VIÊN (MSSV)</label>
+        <label class="input-label" for="inputMSSV">TRA CỨU / ĐĂNG KÝ BẰNG MSSV</label>
         <div class="input-row">
           <input autocomplete="off" class="form-control-custom" id="inputMSSV" placeholder="Ví dụ: 2153010xxx..." type="text" onkeydown="if(event.key==='Enter') handleCheck()"/>
           <button class="btn-submit-main" id="btnCheck" onclick="handleCheck()"><span id="btnCheckIcon">🔍</span><span id="btnCheckText">Kiểm tra</span></button>
@@ -231,7 +260,7 @@
         </div>
       </div>
 
-      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ & 2 NÚT CHECK-IN / CHECK-OUT + CẢNH BÁO TÂM LÝ -->
+      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ & TRẠNG THÁI CHECK-IN / CHECK-OUT -->
       <div class="result-card-box" id="statusContainer" style="display: none;">
         <div class="result-badge-strip">
           <div class="result-lead-title"><span>📋</span> HỒ SƠ THAM GIA HOẠT ĐỘNG</div>
@@ -251,25 +280,21 @@
         </div>
 
         <div class="qr-action-panel">
-          <div style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-            <span>📷</span> ĐIỂM DANH HOẠT ĐỘNG
+          <div style="font-size: 11.5px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 8px;">
+            📷 TRẠNG THÁI ĐIỂM DANH 2 LƯỢT
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <button type="button" class="btn-qr-scan checkin" id="btnStudentCheckin" onclick="openStudentQrScanner('CHECKIN')">
-              <span>📲 Check-in</span>
-              <span id="lblCheckinTime" style="font-size: 10.5px; opacity: 0.9; font-weight: 600;">Bấm để quét QR</span>
-            </button>
-            <button type="button" class="btn-qr-scan checkout" id="btnStudentCheckout" onclick="openStudentQrScanner('CHECKOUT')">
-              <span>🏁 Check-out</span>
-              <span id="lblCheckoutTime" style="font-size: 10.5px; opacity: 0.9; font-weight: 600;">Bấm để quét QR</span>
-            </button>
-          </div>
-
-          <div id="psychWarningBox" style="display: none; margin-top: 10px; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 11px; padding: 10px 12px; align-items: flex-start; gap: 8px; font-size: 11.5px; line-height: 1.45; color: #991b1b; font-weight: 600;">
-            <span style="font-size: 15px; line-height: 1.2;">🔒</span>
-            <div>
-              <strong>LƯU Ý BẢO MẬT PHIÊN ĐIỂM DANH:</strong> Hệ thống đã ghi nhận vị trí và khóa phiên điểm danh trên thiết bị này cho MSSV của bạn. Nếu thoát ra hoặc nhập sang một MSSV khác trên cùng thiết bị, <strong>dữ liệu Check-in ban đầu sẽ tự động bị hủy và không được công nhận</strong>. Trường hợp thiết bị gặp sự cố cần hỗ trợ, vui lòng liên hệ trực tiếp <strong>bộ phận điểm danh hoặc Ban Tổ chức</strong> tại hội trường!
+            <div class="attend-pill-box" id="boxStatusCheckin">
+              <div style="font-size: 12px; font-weight: 800;">📲 Check-in</div>
+              <div id="lblCheckinTime" style="font-size: 11px; margin-top: 2px; font-weight: 600;">Chưa ghi nhận</div>
             </div>
+            <div class="attend-pill-box" id="boxStatusCheckout">
+              <div style="font-size: 12px; font-weight: 800;">🏁 Check-out</div>
+              <div id="lblCheckoutTime" style="font-size: 11px; margin-top: 2px; font-weight: 600;">Chưa ghi nhận</div>
+            </div>
+          </div>
+          <div style="margin-top: 9px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
+            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại để quét mã QR tại hội trường vào đầu giờ (Check-in) và cuối giờ (Check-out), sau đó đăng nhập Gmail &amp; nhập MSSV để xác nhận.
           </div>
         </div>
 
@@ -296,7 +321,7 @@
           <select id="ctvQrSessionSelect" class="modal-select" onchange="refreshDynamicQrNow()"></select>
         </div>
         <div class="qr-display-card">
-          <div style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📲 MÃ QR ĐIỂM DANH TỰ ĐỘNG</div>
+          <div style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase;">📲 QUÉT BẰNG CAMERA THƯỜNG ĐIỆN THOẠI</div>
           <div class="qr-canvas-wrap"><div id="ctvDynamicQrBox"></div></div>
           <div><span class="qr-timer-pill" id="qrCountdownLabel">⏳ Tự đổi mã sau: 8s</span></div>
         </div>
@@ -336,19 +361,6 @@
     </div>
   </div>
 
-  <!-- MODAL CAMERA SCANNER -->
-  <div class="modal-overlay" id="studentScannerModal">
-    <div class="modal-card">
-      <div class="modal-header"><h3 class="modal-title" id="scannerModalTitle">📷 Quét mã QR Điểm danh</h3><button class="btn-close-modal" onclick="closeStudentQrScanner()">✕</button></div>
-      <div id="studentQrReaderBox" style="width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid #bae6fd;"></div>
-      <div id="qrScannedConfirmBox" style="display: none; margin-top: 14px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px; padding: 14px; text-align: center;">
-        <div style="font-size: 13px; font-weight: 800; color: #15803d; margin-bottom: 4px;">✓ Đã nhận diện mã QR hợp lệ!</div>
-        <div style="font-size: 12px; color: #334155; margin-bottom: 10px;" id="qrScannedStudentInfo">--</div>
-        <button type="button" class="btn-submit-main btn-full" id="btnConfirmScannedQr" onclick="confirmScannedQrSubmit()" style="background: #16a34a;">XÁC NHẬN ĐIỂM DANH NGAY ✓</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL XÁC NHẬN THÔNG TIN & HƯỚNG DẪN ĐIỂM DANH -->
   <div class="modal-overlay" id="confirmRegModal">
     <div class="modal-card" style="max-width: 470px; max-height: 90vh; overflow-y: auto;">
@@ -367,11 +379,11 @@
       </div>
 
       <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.55; color: #78350f;">
-        <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Hướng dẫn điểm danh: </div>
+        <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Hướng dẫn điểm danh:</div>
         <ul style="padding-left: 18px; margin: 0;">
-          <li style="margin-bottom: 4px;">Sinh viên truy cập lại vào <strong>website này</strong> để mở camera quét mã QR điểm danh tại hội trường.</li>
-          <li style="margin-bottom: 4px;">Sinh viên bắt buộc quét mã QR <strong>đủ 02 lượt: Check-in </strong> và <strong>Check-out </strong>.</li>
-          <li>Sử dụng <strong>01 thiết bị duy nhất</strong> cho cả 2 lượt điểm danh; không đăng nhập MSSV khác trên cùng thiết bị trong suốt chương trình.</li>
+          <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã có hiệu lực trong vòng 60 giây).</li>
+          <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in đầu giờ</strong> và <strong>Check-out cuối giờ</strong>.</li>
+          <li>Đăng nhập <strong>01 tài khoản Gmail cá nhân duy nhất</strong> gắn với MSSV của bạn trong suốt chương trình.</li>
         </ul>
       </div>
 
@@ -418,9 +430,21 @@
 
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzwrJh2Gy6wzA6SkDgATdcPi2FIOR5QG-7IZtyTFq3S7fr6zG-5O6Jev1GaakAxEq8Xtw/exec";
-    const currentEvent = (new URLSearchParams(window.location.search).get('event') || "").trim();
+    const GOOGLE_CLIENT_ID = "631467311477-003156499m5sgjljqsc54ksm66fo935r.apps.googleusercontent.com";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentEvent = (urlParams.get('event') || "").trim();
+    const scannedQrSession = (urlParams.get('session') || "ALL").trim();
+    const scannedQrSlot = (urlParams.get('slot') || "").trim();
+    const scannedQrSig = (urlParams.get('sig') || "").trim();
+
     let foundStudent = null, currentRegisteredData = null, eventSessionOptions = [], selectedFileObject = null;
-    window.eventRequireCheckout = false;
+    let pendingRegisterPayload = null;
+    let googleIdToken = "", googleSignedEmail = "";
+    let qrExpiryTimer = null;
+
+    let ctvSession = { code: "", name: "", salt: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
+    let qrTimerInterval = null, currentQrSlot = -1;
 
     function triggerRobotReaction(mode = 'happy') {
       const bubble = document.getElementById('robotSpeech');
@@ -439,6 +463,186 @@
 
     function clearAlert() { document.getElementById('alertBox').innerHTML = ''; }
 
+    function renderStudentAttendStatus(d) {
+      const el = document.getElementById('resAttend');
+      const boxIn = document.getElementById('boxStatusCheckin');
+      const lblIn = document.getElementById('lblCheckinTime');
+      const boxOut = document.getElementById('boxStatusCheckout');
+      const lblOut = document.getElementById('lblCheckoutTime');
+
+      if (el) {
+        if (d.checkinTime && d.checkoutTime) {
+          el.innerHTML = `<span class="status-badge badge-attended">✓ ĐÃ ĐIỂM DANH</span>`;
+        } else if (d.checkinTime) {
+          el.innerHTML = `<span class="status-badge" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">⏳ Đã Check-in</span>`;
+        } else if (d.diemdanh) {
+          el.innerHTML = `<span class="status-badge badge-attended">✓ ĐÃ ĐIỂM DANH</span>`;
+        } else {
+          el.innerHTML = `<span class="status-badge badge-pending">Chưa điểm danh</span>`;
+        }
+      }
+
+      if (boxIn && lblIn) {
+        if (d.checkinTime) {
+          boxIn.classList.add('done');
+          lblIn.innerText = `✓ Lúc ${d.checkinTime}`;
+        } else {
+          boxIn.classList.remove('done');
+          lblIn.innerText = "Chưa ghi nhận";
+        }
+      }
+
+      if (boxOut && lblOut) {
+        if (d.checkoutTime) {
+          boxOut.classList.add('done');
+          lblOut.innerText = `✓ Lúc ${d.checkoutTime}`;
+        } else {
+          boxOut.classList.remove('done');
+          lblOut.innerText = "Chưa ghi nhận";
+        }
+      }
+    }
+
+    function showRegisteredProfileCard(d) {
+      currentRegisteredData = d;
+      document.getElementById('resName').innerText = d.hoten || "--";
+      document.getElementById('resMssv').innerText = d.mssv || "--";
+      document.getElementById('resClass').innerText = d.lop || "--";
+      document.getElementById('resFaculty').innerText = d.truongkhoa || "--";
+      document.getElementById('resEmail').innerText = d.email || "--";
+      document.getElementById('resPhone').innerText = d.sdt || "--";
+      document.getElementById('resScore').innerText = d.diem || "Chưa cập nhật";
+      document.getElementById('resTime').innerText = d.time || "Đã ghi nhận";
+      document.getElementById('resSessionRow').style.display = d.sessions ? 'flex' : 'none';
+      if (d.sessions) document.getElementById('resSessions').innerText = d.sessions;
+      renderStudentAttendStatus(d);
+      document.getElementById('statusContainer').style.display = 'block';
+    }
+
+    // =========================================================================
+    // GOOGLE SIGN-IN & XỬ LÝ QUÉT CAMERA THƯỜNG
+    // =========================================================================
+    function initGoogleSignInButton() {
+      if (!window.google || !google.accounts || !google.accounts.id) {
+        setTimeout(initGoogleSignInButton, 300);
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse
+      });
+      const container = document.getElementById("googleSignInBtnContainer");
+      if (container) {
+        google.accounts.id.renderButton(container, {
+          theme: "outline",
+          size: "large",
+          width: "100%",
+          text: "signin_with"
+        });
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      if (!response || !response.credential) return;
+      googleIdToken = response.credential;
+      try {
+        const base64Url = googleIdToken.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+        googleSignedEmail = payload.email || "";
+      } catch (e) {
+        googleSignedEmail = "Tài khoản Google đã xác thực";
+      }
+
+      document.getElementById("googleSignInBtnContainer").style.display = "none";
+      document.getElementById("lblSignedGoogleEmail").innerText = googleSignedEmail;
+      document.getElementById("googleSignedInChip").style.display = "flex";
+    }
+
+    function resetGoogleAuth() {
+      googleIdToken = "";
+      googleSignedEmail = "";
+      document.getElementById("googleSignedInChip").style.display = "none";
+      document.getElementById("googleSignInBtnContainer").style.display = "block";
+    }
+
+    function setupCameraQrModeIfPresent() {
+      if (!currentEvent || !scannedQrSlot || !scannedQrSig) return;
+
+      const box = document.getElementById("cameraQrAttendBox");
+      box.style.display = "block";
+      initGoogleSignInButton();
+
+      // Đếm ngược hiệu lực 60s của link QR vừa quét
+      const slotMs = parseInt(scannedQrSlot, 10) * 8000;
+      const expireAt = slotMs + 60000;
+      const badge = document.getElementById("qrExpiryCountdownBadge");
+
+      const updateCountdown = () => {
+        const leftSec = Math.max(0, Math.ceil((expireAt - Date.now()) / 1000));
+        if (leftSec > 0) {
+          badge.innerText = `⏳ Hiệu lực: ${leftSec}s`;
+        } else {
+          badge.innerText = "⚠️ Mã QR đã hết hạn";
+          clearInterval(qrExpiryTimer);
+        }
+      };
+      updateCountdown();
+      qrExpiryTimer = setInterval(updateCountdown, 1000);
+    }
+
+    function submitCameraGoogleAttend() {
+      const mssv = document.getElementById("qrConfirmMssvInput").value.replace(/['"\s]/g, '').toUpperCase();
+      if (!googleIdToken) {
+        return showAlert("Vui lòng bấm Đăng nhập bằng Google ở Bước 1 trước!", "warning");
+      }
+      if (!mssv) {
+        return showAlert("Vui lòng nhập Mã số sinh viên (MSSV) ở Bước 2!", "warning");
+      }
+
+      const btn = document.getElementById("btnSubmitCameraAttend");
+      btn.disabled = true;
+      btn.innerText = "⏳ ĐANG XÁC NHẬN ĐIỂM DANH...";
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "googleCameraAttend",
+          event: currentEvent,
+          session: scannedQrSession,
+          slot: scannedQrSlot,
+          sig: scannedQrSig,
+          idToken: googleIdToken,
+          mssv: mssv
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
+        if (res.success) {
+          document.getElementById("cameraQrAttendBox").style.display = "none";
+          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+          // Xóa tham số slot & sig trên URL để tránh reload bấm nhầm lại
+          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
+          if (res.student) showRegisteredProfileCard(res.student);
+          showAlert(res.message, "success");
+        } else {
+          showAlert(res.message || "Điểm danh thất bại!", "danger");
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
+        showAlert("⚠️ Kết nối mạng bị gián đoạn, vui lòng bấm xác nhận lại!", "warning");
+      });
+    }
+
+    // =========================================================================
+    // KHỞI TẠO TRANG & TRA CỨU / ĐĂNG KÝ SINH VIÊN
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       const titleElem = document.getElementById('displayProgramTitle');
       if (!currentEvent) {
@@ -451,6 +655,8 @@
         return;
       }
 
+      setupCameraQrModeIfPresent();
+
       fetch(`${GAS_API_URL}?action=initEvent&event=${encodeURIComponent(currentEvent)}`, { redirect: "follow" })
         .then(r => r.json())
         .then(res => {
@@ -458,7 +664,6 @@
             titleElem.innerText = res.title || currentEvent;
             document.title = res.title || currentEvent;
             document.getElementById('fbEventTitle').value = res.title || currentEvent;
-            window.eventRequireCheckout = Boolean(res.requireCheckout);
 
             eventSessionOptions = res.sessionOptions || [];
             if (eventSessionOptions.length > 0) {
@@ -504,20 +709,7 @@
 
           triggerRobotReaction('happy');
           if (res.status === 'ALREADY_REGISTERED') {
-            const d = res.data; currentRegisteredData = d;
-            document.getElementById('resName').innerText = d.hoten || "--";
-            document.getElementById('resMssv').innerText = d.mssv || cleanMSSV;
-            document.getElementById('resClass').innerText = d.lop || "--";
-            document.getElementById('resFaculty').innerText = d.truongkhoa || "--";
-            document.getElementById('resEmail').innerText = d.email || "--";
-            document.getElementById('resPhone').innerText = d.sdt || "--";
-            document.getElementById('resScore').innerText = d.diem || "Chưa cập nhật";
-            document.getElementById('resTime').innerText = d.time || "Đã ghi nhận";
-            document.getElementById('resSessionRow').style.display = d.sessions ? 'flex' : 'none';
-            if (d.sessions) document.getElementById('resSessions').innerText = d.sessions;
-            document.getElementById('resAttend').innerHTML = d.diemdanh ? `<span class="status-badge badge-attended">✓ ĐÃ ĐIỂM DANH</span>` : `<span class="status-badge badge-pending">Chưa điểm danh</span>`;
-            if (typeof updateStudentQrButtons === "function") updateStudentQrButtons(d);
-            document.getElementById('statusContainer').style.display = 'block';
+            showRegisteredProfileCard(res.data);
           } else {
             foundStudent = res.data; currentRegisteredData = null;
             document.getElementById('regName').innerText = foundStudent.hoten || "--";
@@ -530,8 +722,6 @@
           }
         }).catch(() => { btn.disabled = false; inputEl.disabled = false; document.getElementById('btnCheckText').innerText = "Kiểm tra"; showAlert('Lỗi kết nối, vui lòng thử lại!', 'warning'); });
     }
-
-    let pendingRegisterPayload = null;
 
     function handleRegister() {
       if (!foundStudent || !currentEvent) return;
@@ -562,7 +752,6 @@
         }
       };
 
-      // Đổ dữ liệu lên Popup xác nhận cho sinh viên tự rà soát
       document.getElementById('cfmRegName').innerText = foundStudent.hoten || "--";
       document.getElementById('cfmRegMssv').innerText = foundStudent.mssv || "--";
       document.getElementById('cfmRegClass').innerText = foundStudent.lop || "--";
@@ -577,7 +766,6 @@
         sRow.style.display = 'none';
       }
 
-      // Reset checkbox cam kết về chưa tick
       const chk = document.getElementById('chkAcceptRegRules');
       const finalBtn = document.getElementById('btnFinalSubmitReg');
       chk.checked = false;
@@ -619,16 +807,7 @@
             closeConfirmRegModal();
             if (res.success) {
               document.getElementById('regFormContainer').style.display = 'none';
-              const d = res.registeredData; currentRegisteredData = d;
-              document.getElementById('resName').innerText = d.hoten; document.getElementById('resMssv').innerText = d.mssv;
-              document.getElementById('resClass').innerText = d.lop; document.getElementById('resFaculty').innerText = d.truongkhoa;
-              document.getElementById('resEmail').innerText = d.email; document.getElementById('resPhone').innerText = d.sdt;
-              document.getElementById('resScore').innerText = "Chưa cập nhật"; document.getElementById('resTime').innerText = d.time;
-              document.getElementById('resAttend').innerHTML = `<span class="status-badge badge-pending">Chưa điểm danh</span>`;
-              document.getElementById('resSessionRow').style.display = d.sessions ? 'flex' : 'none';
-              if (d.sessions) document.getElementById('resSessions').innerText = d.sessions;
-              if (typeof updateStudentQrButtons === "function") updateStudentQrButtons(d);
-              document.getElementById('statusContainer').style.display = 'block';
+              showRegisteredProfileCard(res.registeredData);
               showAlert('🎉 Đăng ký thành công!', 'success');
             } else {
               showAlert(res.message || "Đăng ký thất bại!", 'danger');
@@ -643,6 +822,9 @@
       sendReq(1);
     }
 
+    // =========================================================================
+    // PHẢN HỒI SINH VIÊN
+    // =========================================================================
     function openFeedbackModal() { document.getElementById('fbDetail').value = ""; selectedFileObject = null; document.getElementById('feedbackModal').classList.add('active'); }
     function closeFeedbackModal() { document.getElementById('feedbackModal').classList.remove('active'); }
     function handleFileSelect(e) {
@@ -661,7 +843,267 @@
         .then(r => r.json()).then(res => { btn.disabled = false; if (res.success) { closeFeedbackModal(); showAlert(res.message, "success"); } else alert(res.message); })
         .catch(() => { btn.disabled = false; alert("Lỗi kết nối!"); });
     }
+
+    // =========================================================================
+    // GIAO DIỆN QUẢN LÝ DÀNH CHO CTV (SINH MÃ QR ĐỘNG URL + TRA CỨU)
+    // =========================================================================
+    function openCtvLoginModal() {
+      if (!currentEvent) return alert("Chưa xác định chương trình!");
+      document.getElementById('ctvLoginModal').classList.add('active');
+    }
+    function closeCtvLoginModal() { document.getElementById('ctvLoginModal').classList.remove('active'); }
+
+    function submitCtvLogin() {
+      const code = document.getElementById('inputCtvEventCode').value.trim().toUpperCase();
+      const name = document.getElementById('inputCtvName').value.trim();
+      if (!code || !name) return alert("Vui lòng nhập đầy đủ Mã chương trình và Tên CTV trực!");
+
+      const btn = document.getElementById('btnCtvLoginSubmit');
+      btn.disabled = true; btn.innerText = "⏳ ĐANG KIỂM TRA MÃ...";
+
+      fetch(`${GAS_API_URL}?action=getCtvData&event=${encodeURIComponent(currentEvent)}&code=${encodeURIComponent(code)}`, { redirect: "follow" })
+        .then(r => r.json())
+        .then(res => {
+          btn.disabled = false; btn.innerText = "ĐĂNG NHẬP →";
+          if (!res.success) return alert(res.message || "Mã chương trình không chính xác!");
+
+          ctvSession = {
+            code: code, name: name, salt: res.secretSalt, requireCheckout: res.requireCheckout,
+            stats: res.stats || { total: 0, checkedIn: 0, completed: 0 }, lookupResults: []
+          };
+
+          closeCtvLoginModal(); clearAlert();
+          document.getElementById('studentPortalCard').style.display = 'none';
+          document.getElementById('btnOpenCtvHeader').style.display = 'none';
+          document.getElementById('ctvWorkspaceCard').style.display = 'block';
+          document.getElementById('lblActiveCtvName').innerText = name;
+          document.getElementById('ctvEventTitle').innerText = res.title || currentEvent;
+          updateCtvStatsUI();
+
+          const sessionSel = document.getElementById('ctvQrSessionSelect');
+          const sessionGrp = document.getElementById('ctvQrSessionGroup');
+          if (res.sessions && res.sessions.length > 0) {
+            sessionSel.innerHTML = res.sessions.map(s => `<option value="${s}">${s}</option>`).join('');
+            sessionGrp.style.display = 'block';
+          } else {
+            sessionGrp.style.display = 'none';
+          }
+          startDynamicQrLoop();
+        })
+        .catch(() => { btn.disabled = false; btn.innerText = "ĐĂNG NHẬP →"; alert("Lỗi kết nối máy chủ, vui lòng thử lại!"); });
+    }
+
+    function exitCtvMode() {
+      if (qrTimerInterval) clearInterval(qrTimerInterval);
+      document.getElementById('ctvWorkspaceCard').style.display = 'none';
+      document.getElementById('studentPortalCard').style.display = 'block';
+      document.getElementById('btnOpenCtvHeader').style.display = 'inline-flex';
+    }
+
+    function switchCtvTab(tab) {
+      const btnQr = document.getElementById('tabBtnQr'), btnList = document.getElementById('tabBtnList');
+      const panelQr = document.getElementById('ctvTabQrPanel'), panelList = document.getElementById('ctvTabListPanel');
+      if (tab === 'QR') {
+        btnQr.classList.add('active'); btnList.classList.remove('active');
+        panelQr.style.display = 'block'; panelList.style.display = 'none';
+        refreshDynamicQrNow();
+      } else {
+        btnList.classList.add('active'); btnQr.classList.remove('active');
+        panelList.style.display = 'block'; panelQr.style.display = 'none';
+      }
+    }
+
+    async function sha256Hex16(str) {
+      const buf = new TextEncoder().encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 16).toUpperCase();
+    }
+
+    async function renderDynamicQrCode(slot) {
+      const sessionGrp = document.getElementById('ctvQrSessionGroup');
+      const sessionName = sessionGrp.style.display !== 'none' ? document.getElementById('ctvQrSessionSelect').value : "";
+
+      const raw = `${currentEvent.trim().toLowerCase()}|${sessionName}|${slot}|${ctvSession.salt}`;
+      const sig = await sha256Hex16(raw);
+
+      // Sinh QR dạng URL để quét trực tiếp bằng Camera thường của điện thoại
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName || "ALL")}&slot=${slot}&sig=${sig}`;
+
+      const qrBox = document.getElementById('ctvDynamicQrBox');
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, { text: qrPayload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+    }
+
+    function refreshDynamicQrNow() {
+      currentQrSlot = Math.floor(Date.now() / 8000);
+      renderDynamicQrCode(currentQrSlot);
+    }
+
+    function startDynamicQrLoop() {
+      if (qrTimerInterval) clearInterval(qrTimerInterval);
+      refreshDynamicQrNow();
+      qrTimerInterval = setInterval(() => {
+        const nowMs = Date.now();
+        const slot = Math.floor(nowMs / 8000);
+        const remain = 8 - Math.floor((nowMs % 8000) / 1000);
+        document.getElementById('qrCountdownLabel').innerText = `⏳ Tự đổi mã sau: ${remain}s`;
+        if (slot !== currentQrSlot) {
+          currentQrSlot = slot;
+          renderDynamicQrCode(slot);
+        }
+      }, 500);
+    }
+
+    function updateCtvStatsUI() {
+      const st = ctvSession.stats || { total: 0, checkedIn: 0, completed: 0 };
+      document.getElementById('ctvStatCheckedIn').innerText = st.checkedIn;
+      document.getElementById('ctvStatDone').innerText = st.completed;
+      document.getElementById('ctvStatTotal').innerText = st.total;
+    }
+
+    function runCtvLookup() {
+      const q = document.getElementById('ctvLookupInput').value.trim();
+      if (q.length < 2) return alert("Vui lòng nhập ít nhất 2 ký tự (MSSV hoặc Họ tên)!");
+
+      const btn = document.getElementById('btnCtvLookup'), box = document.getElementById('ctvLookupResultsBox');
+      btn.disabled = true; btn.innerText = "Đang kiểm tra...";
+      box.innerHTML = `<div style="text-align: center; color: #0284c7; padding: 20px; font-size: 12.5px; font-weight: 700;">⏳ Đang kiểm tra dữ liệu trên hệ thống...</div>`;
+
+      fetch(`${GAS_API_URL}?action=ctvLookup&event=${encodeURIComponent(currentEvent)}&code=${encodeURIComponent(ctvSession.code)}&query=${encodeURIComponent(q)}`, { redirect: "follow" })
+        .then(r => r.json())
+        .then(res => {
+          btn.disabled = false; btn.innerText = "Tra cứu";
+          if (!res.success) {
+            box.innerHTML = `<div style="text-align: center; color: #dc2626; padding: 18px; font-size: 12.5px;">${res.message || "Lỗi tra cứu!"}</div>`;
+            return;
+          }
+          ctvSession.lookupResults = res.results || [];
+          renderCtvLookupResults();
+        })
+        .catch(() => {
+          btn.disabled = false; btn.innerText = "Tra cứu";
+          box.innerHTML = `<div style="text-align: center; color: #dc2626; padding: 18px; font-size: 12.5px;">Lỗi kết nối mạng, vui lòng thử lại!</div>`;
+        });
+    }
+
+    function renderCtvLookupResults() {
+      const box = document.getElementById('ctvLookupResultsBox');
+      const list = ctvSession.lookupResults || [];
+      if (list.length === 0) {
+        box.innerHTML = `<div style="text-align: center; color: #dc2626; padding: 18px; font-size: 12.5px; font-weight: 600;">❌ Không tìm thấy sinh viên nào khớp với từ khóa!</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(sv => {
+        if (!sv.isRegistered) {
+          return `
+            <div class="ctv-sv-row" style="background: #fffbeb; border-color: #fde68a;">
+              <div style="min-width: 0; flex: 1;">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${sv.hoten}</span>
+                  <span style="font-size: 10px; font-weight: 800; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; padding: 2px 7px; border-radius: 8px;">Chưa đăng ký</span>
+                </div>
+                <div style="font-size: 11.5px; color: #475569; font-weight: 600; margin-top: 2px;"><strong>${sv.mssv}</strong> • ${sv.lop}</div>
+                <div style="font-size: 11px; color: #64748b;">${sv.truongkhoa}</div>
+              </div>
+              <button type="button" onclick="submitCtvWalkIn('${sv.mssv}')" style="padding: 8px 12px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: #d97706; color: #ffffff; border: none; cursor: pointer; white-space: nowrap;">+ Thêm &amp; Check-in</button>
+            </div>
+          `;
+        }
+
+        const isFullyDone = Boolean(sv.checkinTime && sv.checkoutTime);
+        const hasCheckinOnly = Boolean(sv.checkinTime && !sv.checkoutTime);
+        let rowStyle = "background: #ffffff; border-color: #e2e8f0;";
+        let actionHtml = "";
+
+        if (isFullyDone) {
+          rowStyle = "background: #f0fdf4; border-color: #bbf7d0;";
+          actionHtml = `<span class="status-badge badge-attended" style="white-space: nowrap;">✓ Đủ 2 lượt</span>`;
+        } else if (hasCheckinOnly) {
+          rowStyle = "background: #f8fafc; border-color: #bae6fd;";
+          actionHtml = `<button type="button" onclick="ctvMarkPresent('${sv.mssv}')" style="padding: 8px 13px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; cursor: pointer; white-space: nowrap;">Check-out</button>`;
+        } else {
+          actionHtml = `<button type="button" onclick="ctvMarkPresent('${sv.mssv}')" style="padding: 8px 13px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc; cursor: pointer; white-space: nowrap;">Check-in</button>`;
+        }
+
+        return `
+          <div class="ctv-sv-row" style="${rowStyle}">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">${sv.hoten}</div>
+              <div style="font-size: 11.5px; color: #475569; font-weight: 600;"><strong>${sv.mssv}</strong> • ${sv.lop}</div>
+              ${sv.sessions ? `<div style="font-size: 11px; color: #0284c7; font-weight: 600;">📅 ${sv.sessions}</div>` : ''}
+              ${sv.checkinTime ? `<div style="font-size: 10.5px; color: ${isFullyDone ? '#15803d' : '#0369a1'}; font-weight: 700;">🕒 In: ${sv.checkinTime}${sv.checkoutTime ? ` | Out: ${sv.checkoutTime}` : ''}</div>` : ''}
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function ctvMarkPresent(mssv) {
+      showAlert(`⏳ Đang ghi nhận cho ${mssv}...`, 'warning');
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "ctvCheckIn", event: currentEvent, code: ctvSession.code, ctvName: ctvSession.name, mssv: mssv })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success) {
+          showAlert(res.message, 'success');
+          const found = ctvSession.lookupResults.find(x => x.mssv === mssv);
+          if (found) {
+            const hadCheckinBefore = Boolean(found.checkinTime);
+            found.note = res.note;
+            found.checkinTime = res.checkinTime || found.checkinTime;
+            found.checkoutTime = res.checkoutTime || found.checkoutTime;
+            if (!hadCheckinBefore) ctvSession.stats.checkedIn++;
+            if (found.checkinTime && found.checkoutTime) ctvSession.stats.completed++;
+          }
+          updateCtvStatsUI();
+          renderCtvLookupResults();
+        } else {
+          showAlert(res.message || "Không thể ghi nhận!", 'danger');
+        }
+      })
+      .catch(() => showAlert("Lỗi kết nối mạng, vui lòng bấm lại!", 'danger'));
+    }
+
+    function submitCtvWalkIn(mssv) {
+      const sessionGrp = document.getElementById('ctvQrSessionGroup');
+      const sessionName = sessionGrp.style.display !== 'none' ? document.getElementById('ctvQrSessionSelect').value : "";
+
+      showAlert(`⏳ Đang thêm & Check-in cho ${mssv}...`, 'warning');
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "ctvAddWalkIn", event: currentEvent, code: ctvSession.code, ctvName: ctvSession.name, mssv: mssv, session: sessionName })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success) {
+          showAlert(res.message, 'success');
+          const idx = ctvSession.lookupResults.findIndex(x => x.mssv === mssv);
+          if (idx !== -1) ctvSession.lookupResults[idx] = res.student;
+          ctvSession.stats.total++;
+          ctvSession.stats.checkedIn++;
+          updateCtvStatsUI();
+          renderCtvLookupResults();
+        } else {
+          showAlert(res.message || "Không thể thêm sinh viên này!", 'danger');
+        }
+      })
+      .catch(() => showAlert("Lỗi mạng, vui lòng thử lại!", 'danger'));
+    }
+
+    window.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('ctvLoginModal')) closeCtvLoginModal();
+      if (e.target === document.getElementById('feedbackModal')) closeFeedbackModal();
+      if (e.target === document.getElementById('confirmRegModal')) closeConfirmRegModal();
+    });
   </script>
-  <script src="diemdanh.js"></script>
 </body>
 </html>
