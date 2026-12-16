@@ -125,10 +125,10 @@
     </div>
   </header>
 
-    <main class="main-center-wrapper">
+  <main class="main-center-wrapper">
     <div id="alertBox"></div>
 
-        <!-- CARD SINH VIÊN -->
+    <!-- CARD SINH VIÊN -->
     <div class="portal-card" id="studentPortalCard">
       <div class="robot-mascot-container" onclick="triggerRobotReaction()">
         <div class="robot-speech-bubble" id="robotSpeech"><span>👋 Xin chào! Mình là Robot AI hỗ trợ sinh viên UMP 🩺✨</span></div>
@@ -190,9 +190,25 @@
         </div>
       </div>
 
-      <!-- BƯỚC 1: NHẬP MSSV ĐỂ KIỂM TRA THÔNG TIN -->
+      <!-- KHUNG CHECK-OUT NHANH CUỐI GIỜ (1 CHẠM GMAIL + BẮT BUỘC GPS 100M, KHÔNG CẦN NHẬP MSSV) -->
+      <div id="quickGpsCheckoutCard" style="display: none; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border: 2px solid #34d399; border-radius: 18px; padding: 16px; margin-bottom: 16px; text-align: left;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
+          <span style="font-size: 12px; font-weight: 800; color: #065f46; text-transform: uppercase;">🏁 CHECK-OUT NHANH CUỐI GIỜ</span>
+          <span style="font-size: 10.5px; font-weight: 800; background: #ffffff; color: #047857; border: 1px solid #6ee7b7; padding: 2px 8px; border-radius: 10px;">📍 GPS ≤ 100m</span>
+        </div>
+        <p style="font-size: 12px; color: #064e3b; line-height: 1.45; margin-bottom: 10px;">
+          Đã Check-in đầu giờ? Bấm chọn đúng <strong>Gmail đã liên kết</strong> và cho phép <strong>Vị trí định vị</strong> để Check-out ngay (không cần nhập MSSV):
+        </p>
+        <div id="quickCheckoutInlineAlert" style="display: none; border-radius: 10px; padding: 9px 11px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
+        <div id="quickCheckoutGoogleBtn" style="min-height: 42px;"></div>
+        <div id="quickCheckoutSpinner" style="display: none; text-align: center; padding: 10px; font-size: 12.5px; font-weight: 800; color: #047857;">
+          📍 Đang lấy vị trí GPS &amp; xác nhận Check-out...
+        </div>
+      </div>
+
+      <!-- BƯỚC 1: NHẬP MSSV ĐỂ KIỂM TRA THÔNG TIN / CHECK-IN ĐẦU GIỜ / ĐĂNG KÝ -->
       <div class="form-group" id="mssvSearchContainer">
-        <label class="input-label" for="inputMSSV">MÃ SỐ SINH VIÊN (MSSV)</label>
+        <label class="input-label" for="inputMSSV">TRA CỨU / CHECK-IN / ĐĂNG KÝ BẰNG MSSV</label>
         <div class="input-row">
           <input autocomplete="off" class="form-control-custom" id="inputMSSV" placeholder="Nhập MSSV của bạn..." type="text" onkeydown="if(event.key==='Enter') handleCheck()"/>
           <button class="btn-submit-main" id="btnCheck" onclick="handleCheck()"><span id="btnCheckIcon">🔍</span><span id="btnCheckText">Kiểm tra</span></button>
@@ -305,7 +321,7 @@
 
           <!-- HƯỚNG DẪN KHI MỞ TRANG BÌNH THƯỜNG (KHÔNG QUA CAMERA QR) -->
           <div id="normalModeQrHint" style="margin-top: 10px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
-            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường, sau đó nhập MSSV và bấm nút Check-in / Check-out để xác minh Gmail.
+            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường vào đầu giờ (Check-in) và cuối giờ (Check-out + chia sẻ định vị GPS ≤ 100m).
           </div>
         </div>
 
@@ -384,17 +400,17 @@
         <div style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 6px;">1. Kiểm tra lại thông tin đăng ký</div>
         <div><strong>Họ và tên:</strong> <span id="cfmRegName">--</span></div>
         <div><strong>MSSV:</strong> <span id="cfmRegMssv" style="color: #0284c7; font-weight: 700;">--</span> | <strong>Lớp:</strong> <span id="cfmRegClass">--</span></div>
-        <div><strong>Email:</strong> <span id="cfmRegEmail" style="font-weight: 700; color: #0f172a;">--</span></div>
+        <div><strong>Email liên kết:</strong> <span id="cfmRegEmail" style="font-weight: 700; color: #047857;">--</span></div>
         <div><strong>Số điện thoại:</strong> <span id="cfmRegPhone" style="font-weight: 700; color: #0f172a;">--</span></div>
         <div id="cfmRegSessionRow" style="display: none;"><strong>Buổi tham gia:</strong> <span id="cfmRegSession" style="color: #0284c7; font-weight: 700;">--</span></div>
       </div>
 
       <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.55; color: #78350f;">
-        <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Hướng dẫn điểm danh:</div>
+        <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Quy định điểm danh:</div>
         <ul style="padding-left: 18px; margin: 0;">
-          <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã có hiệu lực trong vòng 60 giây).</li>
-          <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in đầu giờ</strong> và <strong>Check-out cuối giờ</strong>.</li>
-          <li>Đăng nhập <strong>01 tài khoản Gmail cá nhân duy nhất</strong> gắn với MSSV của bạn trong suốt chương trình.</li>
+          <li style="margin-bottom: 4px;">Dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã có hiệu lực 120 giây).</li>
+          <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in đầu giờ</strong> và <strong>Check-out cuối giờ</strong> bằng đúng Gmail đã liên kết.</li>
+          <li>Khi Check-out cuối giờ, bắt buộc <strong>chia sẻ vị trí định vị (GPS)</strong> trong bán kính 100m tại địa điểm tổ chức.</li>
         </ul>
       </div>
 
@@ -448,10 +464,12 @@
     const scannedQrSession = (urlParams.get('session') || "ALL").trim();
     const scannedQrSlot = (urlParams.get('slot') || "").trim();
     const scannedQrSig = (urlParams.get('sig') || "").trim();
+    const isOpenedFromCameraQr = Boolean(currentEvent && scannedQrSlot && scannedQrSig);
 
     let foundStudent = null, currentRegisteredData = null, eventSessionOptions = [], selectedFileObject = null;
     let pendingRegisterPayload = null;
     let googleIdToken = "", googleSignedEmail = "";
+    let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" | "QR_ATTEND" | "QUICK_CHECKOUT"
     let qrExpiryTimer = null;
 
     let ctvSession = { code: "", name: "", salt: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
@@ -473,8 +491,6 @@
     }
 
     function clearAlert() { document.getElementById('alertBox').innerHTML = ''; }
-
-    const isOpenedFromCameraQr = Boolean(currentEvent && scannedQrSlot && scannedQrSig);
 
     function renderStudentAttendStatus(d) {
       const el = document.getElementById('resAttend');
@@ -515,7 +531,6 @@
         }
       }
 
-      // Điều khiển nút Check-in / Check-out khi mở link từ Camera QR
       const triggerArea = document.getElementById('qrAttendTriggerArea');
       const triggerBtn = document.getElementById('btnStartEmailVerifyForQr');
       const verifyBox = document.getElementById('qrEmailVerifyStepBox');
@@ -531,7 +546,7 @@
           triggerBtn.style.background = "linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%)";
         } else if (!d.checkoutTime) {
           triggerArea.style.display = 'block';
-          triggerBtn.innerText = "🏁 BẤM ĐỂ CHECK-OUT →";
+          triggerBtn.innerText = "🏁 BẤM ĐỂ CHECK-OUT (YÊU CẦU GPS) →";
           triggerBtn.style.background = "linear-gradient(135deg, #059669 0%, #047857 100%)";
         } else {
           triggerArea.style.display = 'none';
@@ -560,9 +575,23 @@
     }
 
     // =========================================================================
-    // GOOGLE SIGN-IN (KHÓA CỨNG SAU KHI LIÊN KẾT & XÁC MINH LÚC CHECK-IN)
+    // ĐỊNH VỊ GPS & GOOGLE SIGN-IN (KHÓA CỨNG + CHECK-OUT 1 CHẠM)
     // =========================================================================
-    let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" hoặc "QR_ATTEND"
+    function requestBrowserGpsCoords() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          return reject("Trình duyệt không hỗ trợ định vị GPS!");
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          err => {
+            if (err.code === 1) reject("Bạn đã từ chối chia sẻ vị trí. Vui lòng bật quyền Vị trí (Location) cho trình duyệt và thử lại!");
+            else reject("Không lấy được tọa độ GPS (hãy bật Định vị trên điện thoại và đứng gần cửa sổ/cửa ra vào).");
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      });
+    }
 
     function renderGoogleButtonInto(containerId, purpose) {
       activeGoogleAuthPurpose = purpose;
@@ -593,7 +622,7 @@
       const regBtn = document.getElementById("regGoogleBtnContainer");
       const regChip = document.getElementById("regGoogleSignedChip");
       if (regBtn) {
-        regBtn.innerHTML = ""; // Gỡ hẳn nút Google ra khỏi DOM để không thể bấm lại
+        regBtn.innerHTML = "";
         regBtn.style.display = "none";
       }
       if (regChip) {
@@ -624,24 +653,84 @@
           .then(r => r.json())
           .then(res => {
             if (res.success && res.isUsed) {
-              // Email đã tồn tại trong sự kiện -> xóa token & mở lại nút Google để chọn tài khoản khác
               googleIdToken = "";
               googleSignedEmail = "";
               showAlert(res.message, "danger");
               renderGoogleButtonInto("regGoogleBtnContainer", "REGISTER");
             } else {
-              // Email hợp lệ -> khóa cố định ngay
               lockRegistrationGoogleUI(googleSignedEmail);
               showAlert(`✓ Đã liên kết cố định tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
             }
           })
-          .catch(() => {
-            // Dự phòng khi mạng chập chờn (lúc bấm Đăng ký backend vẫn sẽ chặn lần 2)
-            lockRegistrationGoogleUI(googleSignedEmail);
-          });
+          .catch(() => lockRegistrationGoogleUI(googleSignedEmail));
+      } else if (activeGoogleAuthPurpose === "QUICK_CHECKOUT") {
+        executeQuickGpsCheckout(googleIdToken);
       } else if (activeGoogleAuthPurpose === "QR_ATTEND") {
         submitCameraGoogleAttendWithToken(googleIdToken);
       }
+    }
+
+    async function executeQuickGpsCheckout(idToken) {
+      const btnWrap = document.getElementById("quickCheckoutGoogleBtn");
+      const spinner = document.getElementById("quickCheckoutSpinner");
+      const alertEl = document.getElementById("quickCheckoutInlineAlert");
+
+      btnWrap.style.display = "none";
+      spinner.style.display = "block";
+      alertEl.style.display = "none";
+
+      let coords;
+      try {
+        coords = await requestBrowserGpsCoords();
+      } catch (gpsErr) {
+        spinner.style.display = "none";
+        btnWrap.style.display = "block";
+        renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
+        alertEl.innerText = "📍 " + gpsErr;
+        alertEl.style.display = "block";
+        return;
+      }
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "googleCameraAttend",
+          event: currentEvent,
+          session: scannedQrSession,
+          slot: scannedQrSlot,
+          sig: scannedQrSig,
+          requireGpsCheckout: true,
+          lat: coords.lat,
+          lng: coords.lng,
+          idToken: idToken
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        spinner.style.display = "none";
+        if (res.success) {
+          document.getElementById("quickGpsCheckoutCard").style.display = "none";
+          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+          const pill = document.getElementById("qrModeBannerPill");
+          if (pill) pill.style.display = "none";
+          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
+          if (res.student) showRegisteredProfileCard(res.student);
+          showAlert(res.message, "success");
+        } else {
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
+          alertEl.innerText = res.message || "Check-out thất bại!";
+          alertEl.style.display = "block";
+        }
+      })
+      .catch(() => {
+        spinner.style.display = "none";
+        btnWrap.style.display = "block";
+        alertEl.innerText = "⚠️ Kết nối mạng gián đoạn, vui lòng thử lại!";
+        alertEl.style.display = "block";
+      });
     }
 
     function openQrEmailVerificationStep() {
@@ -651,7 +740,6 @@
       document.getElementById("qrInlineStatusAlert").style.display = "none";
       document.getElementById("lblExpectedStudentEmail").innerText = currentRegisteredData.email || "Gmail đã đăng ký";
 
-      // Bắt buộc chọn tài khoản Google để xác minh chính chủ ngay tại thời điểm điểm danh
       renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
     }
 
@@ -665,7 +753,7 @@
       el.innerText = msg;
     }
 
-    function submitCameraGoogleAttendWithToken(idToken) {
+    async function submitCameraGoogleAttendWithToken(idToken) {
       if (!currentRegisteredData || !idToken) return;
 
       const btnWrap = document.getElementById("googleSignInBtnContainer");
@@ -673,6 +761,22 @@
       btnWrap.style.display = "none";
       spinner.style.display = "block";
       document.getElementById("qrInlineStatusAlert").style.display = "none";
+
+      const isCheckingOut = Boolean(currentRegisteredData.checkinTime && !currentRegisteredData.checkoutTime);
+      let coords = {};
+      if (isCheckingOut) {
+        spinner.innerText = "📍 Đang lấy vị trí định vị (GPS) & xác minh...";
+        try {
+          coords = await requestBrowserGpsCoords();
+        } catch (gpsErr) {
+          spinner.style.display = "none";
+          btnWrap.style.display = "block";
+          renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
+          return showQrInlineAlert("📍 " + gpsErr);
+        }
+      } else {
+        spinner.innerText = "⏳ Đang xác minh Gmail & ghi nhận Check-in...";
+      }
 
       fetch(GAS_API_URL, {
         method: "POST",
@@ -685,6 +789,8 @@
           slot: scannedQrSlot,
           sig: scannedQrSig,
           mssv: currentRegisteredData.mssv,
+          lat: coords.lat,
+          lng: coords.lng,
           idToken: idToken
         })
       })
@@ -693,6 +799,8 @@
         spinner.style.display = "none";
         if (res.success) {
           document.getElementById("qrEmailVerifyStepBox").style.display = "none";
+          const quickBox = document.getElementById("quickGpsCheckoutCard");
+          if (quickBox) quickBox.style.display = "none";
           if (qrExpiryTimer) clearInterval(qrExpiryTimer);
           const pill = document.getElementById("qrModeBannerPill");
           if (pill) pill.style.display = "none";
@@ -719,8 +827,14 @@
       const pill = document.getElementById("qrModeBannerPill");
       if (pill) pill.style.display = "inline-block";
 
+      const quickBox = document.getElementById("quickGpsCheckoutCard");
+      if (quickBox) {
+        quickBox.style.display = "block";
+        renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
+      }
+
       const slotMs = parseInt(scannedQrSlot, 10) * 8000;
-      const expireAt = slotMs + 120000; // 120 giây
+      const expireAt = slotMs + 120000;
       const badge = document.getElementById("qrExpiryCountdownBadge");
 
       const updateCountdown = () => {
@@ -814,7 +928,6 @@
             document.querySelectorAll('input[name="regSession"]').forEach(cb => cb.checked = false);
             document.getElementById('regFormContainer').style.display = 'block';
 
-            // Nếu đã liên kết Gmail rồi thì giữ trạng thái khóa cứng, ngược lại hiện nút Google
             if (googleIdToken && googleSignedEmail) {
               lockRegistrationGoogleUI(googleSignedEmail);
             } else {
@@ -912,7 +1025,6 @@
             btn.disabled = false; btnText.innerText = "XÁC NHẬN ĐĂNG KÝ →";
             closeConfirmRegModal();
             if (res.success) {
-              // Khóa vĩnh viễn token đăng ký sau khi đã ghi nhận thành công
               googleIdToken = "";
               document.getElementById('regFormContainer').style.display = 'none';
               showRegisteredProfileCard(res.registeredData);
@@ -1021,33 +1133,6 @@
         });
     }
 
-    async function renderDynamicQrCode(slot) {
-      const sessionGrp = document.getElementById('ctvQrSessionGroup');
-      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "";
-
-      const raw = `${currentEvent.trim().toLowerCase()}|${sessionName}|${slot}|${ctvSession.salt}`;
-      const sig = await sha256Hex16(raw);
-
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName || "ALL")}&slot=${slot}&sig=${sig}`;
-
-      const qrBox = document.getElementById('ctvDynamicQrBox');
-      if (!qrBox) return;
-      qrBox.innerHTML = "";
-
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrBox, { text: qrPayload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
-      } else {
-        // Dự phòng tự động nếu CDN qrcodejs chưa tải kịp
-        const img = document.createElement("img");
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data=${encodeURIComponent(qrPayload)}`;
-        img.alt = "QR Điểm danh";
-        img.style.width = "220px";
-        img.style.height = "220px";
-        qrBox.appendChild(img);
-      }
-    }
-
     function exitCtvMode() {
       if (qrTimerInterval) clearInterval(qrTimerInterval);
       document.getElementById('ctvWorkspaceCard').style.display = 'none';
@@ -1076,18 +1161,28 @@
 
     async function renderDynamicQrCode(slot) {
       const sessionGrp = document.getElementById('ctvQrSessionGroup');
-      const sessionName = sessionGrp.style.display !== 'none' ? document.getElementById('ctvQrSessionSelect').value : "";
+      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "";
 
       const raw = `${currentEvent.trim().toLowerCase()}|${sessionName}|${slot}|${ctvSession.salt}`;
       const sig = await sha256Hex16(raw);
 
-      // Sinh QR dạng URL để quét trực tiếp bằng Camera thường của điện thoại
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName || "ALL")}&slot=${slot}&sig=${sig}`;
 
       const qrBox = document.getElementById('ctvDynamicQrBox');
+      if (!qrBox) return;
       qrBox.innerHTML = "";
-      new QRCode(qrBox, { text: qrPayload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, { text: qrPayload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+      } else {
+        const img = document.createElement("img");
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data=${encodeURIComponent(qrPayload)}`;
+        img.alt = "QR Điểm danh";
+        img.style.width = "220px";
+        img.style.height = "220px";
+        qrBox.appendChild(img);
+      }
     }
 
     function refreshDynamicQrNow() {
