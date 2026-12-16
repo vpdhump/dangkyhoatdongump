@@ -670,7 +670,7 @@
       document.getElementById("googleSignInBtnContainer").style.display = "block";
     }
 
-        function showQrInlineAlert(msg, isError = true) {
+    function showQrInlineAlert(msg, isError = true) {
       const el = document.getElementById("qrInlineStatusAlert");
       if (!el) return showAlert(msg, isError ? "danger" : "success");
       el.style.display = "block";
