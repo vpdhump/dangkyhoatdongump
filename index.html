@@ -185,30 +185,16 @@
         </div>
       </div>
 
-      <!-- KHUNG ĐIỂM DANH 1 CHẠM KHI QUÉT QR -->
+            <!-- KHUNG ĐIỂM DANH 1 CHẠM KHI QUÉT QR -->
       <div id="quickGpsCheckoutCard" style="display: none; text-align: left; padding: 4px 0;">
-        <!-- BƯỚC 1: NÚT CHỦ ĐỘNG XIN QUYỀN CHIA SẺ VỊ TRÍ (BẮT BUỘC ĐỂ SAFARI IPHONE BẬT POPUP GPS) -->
-        <div style="margin-bottom: 12px;">
-          <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 6px;">
-            1. CHIA SẺ VỊ TRÍ ĐỊNH VỊ (GPS ≤ 100M)
-          </div>
-          <button type="button" id="btnRequestGpsQuick" onclick="handleManualGpsShare('QUICK')" class="btn-submit-main btn-full" style="margin-top: 0; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 13px; padding: 11px 14px;">
-            📍 Bấm để bật &amp; chia sẻ vị trí
-          </button>
-          <div id="gpsQuickReadyChip" style="display: none; background: #ecfdf5; border: 1.5px solid #34d399; border-radius: 12px; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;">
-            <span style="font-size: 12.5px; font-weight: 800; color: #065f46;">✓ Đã bật chia sẻ vị trí định vị</span>
-            <button type="button" onclick="handleManualGpsShare('QUICK')" style="background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 8px; cursor: pointer;">Cập nhật lại</button>
-          </div>
-        </div>
-
-        <!-- BƯỚC 2: XÁC NHẬN GMAIL -->
-        <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 6px;">
-          2. XÁC NHẬN BẰNG GMAIL ĐÃ ĐĂNG KÝ
+        <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <span>XÁC NHẬN BẰNG GMAIL ĐÃ ĐĂNG KÝ</span>
+          <span style="color: #0284c7;">📍 Check-out yêu cầu GPS</span>
         </div>
         <div id="quickCheckoutInlineAlert" style="display: none; border-radius: 11px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
         <div id="quickCheckoutGoogleBtn" style="min-height: 44px;"></div>
         <div id="quickCheckoutSpinner" style="display: none; text-align: center; padding: 12px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
-          ⏳ Đang xác thực Gmail &amp; ghi nhận điểm danh...
+          ⏳ Đang xác thực Gmail &amp; vị trí...
         </div>
 
         <div style="margin-top: 14px; text-align: center;">
@@ -603,12 +589,12 @@
           },
           err => {
             if (err.code === 1) {
-              reject("Quyền Vị trí đang bị chặn. Trên iPhone: vào Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị → bật cho Safari/Chrome (hoặc bấm biểu tượng AA / ổ khóa trên thanh địa chỉ → Cài đặt trang web → Vị trí: Cho phép).");
+              reject("Vui lòng cho phép quyền Vị trí (Location) cho trình duyệt để xác nhận Check-out tại địa điểm tổ chức!");
             } else {
-              reject("Không lấy được tọa độ GPS. Hãy bật Định vị trên điện thoại và bấm lại nút chia sẻ vị trí!");
+              reject("Không lấy được tọa độ GPS. Hãy bật Định vị trên điện thoại và thử lại!");
             }
           },
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
         );
       });
     }
@@ -830,6 +816,9 @@
       document.getElementById("mssvSearchContainer").style.display = "none";
       document.getElementById("quickGpsCheckoutCard").style.display = "block";
       renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
+
+      // Tự động lấy sẵn tọa độ GPS ngay khi trang vừa tải xong
+      requestBrowserGpsCoords().catch(() => {});
 
       const slotMs = parseInt(scannedQrSlot, 10) * 8000;
       const expireAt = slotMs + 120000;
