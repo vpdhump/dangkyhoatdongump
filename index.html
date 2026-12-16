@@ -178,23 +178,15 @@
           <span id="qrExpiryCountdownBadge" style="font-size: 11px; font-weight: 800; background: #fee2e2; color: #b91c1c; padding: 3px 10px; border-radius: 12px;">⏳ Hiệu lực: 60s</span>
         </div>
         <p style="font-size: 12px; color: #334155; line-height: 1.45; margin-bottom: 12px;">
-          Vui lòng <strong>đăng nhập bằng Gmail</strong> và <strong>nhập MSSV</strong> để hoàn tất điểm danh (mỗi tài khoản Google chỉ gắn với 01 MSSV duy nhất).
+          Đăng nhập đúng <strong>tài khoản Gmail bạn đã liên kết lúc đăng ký</strong> để hệ thống tự động ghi nhận Check-in / Check-out.
         </p>
 
-        <!-- Bước 1: Đăng nhập Google 1 chạm -->
         <div style="margin-bottom: 12px;">
-          <label class="input-label">BƯỚC 1: XÁC THỰC TÀI KHOẢN GOOGLE <span style="color: #ef4444;">*</span></label>
-          <div id="googleSignInBtnContainer" style="min-height: 40px;"></div>
+          <div id="googleSignInBtnContainer" style="min-height: 42px;"></div>
           <div id="googleSignedInChip" class="google-user-chip" style="display: none;">
             <span style="color: #059669;">✓ <span id="lblSignedGoogleEmail">--</span></span>
             <button type="button" onclick="resetGoogleAuth()" style="background: #f1f5f9; border: none; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer;">Đổi tài khoản</button>
           </div>
-        </div>
-
-        <!-- Bước 2: Nhập MSSV -->
-        <div style="margin-bottom: 12px;">
-          <label class="input-label" for="qrConfirmMssvInput">BƯỚC 2: NHẬP MÃ SỐ SINH VIÊN (MSSV) <span style="color: #ef4444;">*</span></label>
-          <input type="text" id="qrConfirmMssvInput" class="form-control-custom" placeholder="Ví dụ: 2153010xxx..." style="background: #ffffff;" onkeydown="if(event.key==='Enter') submitCameraGoogleAttend()"/>
         </div>
 
         <button type="button" class="btn-submit-main btn-full" id="btnSubmitCameraAttend" onclick="submitCameraGoogleAttend()" style="margin-top: 2px;">
@@ -236,27 +228,33 @@
         <div class="student-meta-sub">MSSV: <strong id="regMssv" style="color: #0284c7;">--</strong> | Lớp: <span id="regClass">--</span> | Trường/khoa: <span id="regFaculty">--</span></div>
 
         <div class="verify-reminder-box">
-          <span style="font-size: 16px;">⚠️</span>
-          <div><strong>Lưu ý quan trọng:</strong> Vui lòng điền chính xác <strong>Email trường cấp (@ump.edu.vn)</strong> và <strong>Số điện thoại</strong>. Nếu nhập sai thông tin liên hệ, hệ thống sẽ <strong>không ghi nhận được thông tin tham gia</strong> của bạn.</div>
+          <span style="font-size: 16px;">🔒</span>
+          <div><strong>Xác thực tài khoản Gmail:</strong> Vui lòng liên kết <strong>01 tài khoản Gmail cá nhân duy nhất</strong>. Bạn sẽ dùng chính Gmail này để xác nhận Check-in &amp; Check-out khi quét mã QR tại hội trường.</div>
         </div>
 
         <div style="border-top: 1px dashed #e2e8f0; padding-top: 14px;">
           <div class="form-group">
-            <label class="input-label" for="regEmail">ĐỊA CHỈ EMAIL TRƯỜNG CẤP <span style="color: #ef4444;">*</span></label>
-            <div class="email-input-group">
-              <input autocomplete="off" class="email-input-field" id="regEmail" placeholder="Ví dụ: nguyenvana" type="text"/>
-              <div class="email-domain-addon">@ump.edu.vn</div>
+            <label class="input-label">LIÊN KẾT TÀI KHOẢN GMAIL CÁ NHÂN <span style="color: #ef4444;">*</span></label>
+            <div id="regGoogleBtnContainer" style="min-height: 42px;"></div>
+            <div id="regGoogleSignedChip" class="google-user-chip" style="display: none;">
+              <span style="color: #059669;">✓ <span id="lblRegSignedGmail">--</span></span>
+              <button type="button" onclick="resetGoogleAuth()" style="background: #f1f5f9; border: none; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer;">Đổi Gmail</button>
             </div>
           </div>
+
           <div class="form-group">
             <label class="input-label" for="regPhone">SỐ ĐIỆN THOẠI DI ĐỘNG <span style="color: #ef4444;">*</span></label>
             <input class="form-control-custom" id="regPhone" placeholder="0901234xxx" type="tel"/>
           </div>
+
           <div class="form-group" id="sessionSelectGroup" style="display: none;">
             <label class="input-label">CHỌN BUỔI / THỜI GIAN THAM GIA <span style="color: #ef4444;">*</span></label>
             <div class="session-options-box" id="sessionCheckboxesContainer"></div>
           </div>
-          <button class="btn-submit-main btn-full" id="btnConfirm" onclick="handleRegister()"><span id="btnConfirmIcon">✍️</span><span id="btnConfirmText">XÁC NHẬN ĐĂNG KÝ →</span></button>
+
+          <button class="btn-submit-main btn-full" id="btnConfirm" onclick="handleRegister()">
+            <span id="btnConfirmIcon">✍️</span><span id="btnConfirmText">XÁC NHẬN ĐĂNG KÝ →</span>
+          </button>
         </div>
       </div>
 
@@ -531,15 +529,101 @@
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleCredentialResponse
       });
-      const container = document.getElementById("googleSignInBtnContainer");
-      if (container) {
-        google.accounts.id.renderButton(container, {
-          theme: "outline",
-          size: "large",
-          width: "100%",
-          text: "signin_with"
-        });
+
+      ["googleSignInBtnContainer", "regGoogleBtnContainer"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = "";
+          google.accounts.id.renderButton(el, {
+            theme: "outline",
+            size: "large",
+            width: "100%",
+            text: "signin_with"
+          });
+        }
+      });
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      if (!response || !response.credential) return;
+      googleIdToken = response.credential;
+      try {
+        const base64Url = googleIdToken.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+        googleSignedEmail = payload.email || "";
+      } catch (e) {
+        googleSignedEmail = "Tài khoản Google đã xác thực";
       }
+
+      // Cập nhật đồng bộ cả 2 khung (khung quét QR & khung đăng ký)
+      const qrBtn = document.getElementById("googleSignInBtnContainer");
+      const qrChip = document.getElementById("googleSignedInChip");
+      if (qrBtn && qrChip) {
+        qrBtn.style.display = "none";
+        document.getElementById("lblSignedGoogleEmail").innerText = googleSignedEmail;
+        qrChip.style.display = "flex";
+      }
+
+      const regBtn = document.getElementById("regGoogleBtnContainer");
+      const regChip = document.getElementById("regGoogleSignedChip");
+      if (regBtn && regChip) {
+        regBtn.style.display = "none";
+        document.getElementById("lblRegSignedGmail").innerText = googleSignedEmail;
+        regChip.style.display = "flex";
+      }
+    }
+
+    function resetGoogleAuth() {
+      googleIdToken = "";
+      googleSignedEmail = "";
+      if (document.getElementById("googleSignedInChip")) document.getElementById("googleSignedInChip").style.display = "none";
+      if (document.getElementById("googleSignInBtnContainer")) document.getElementById("googleSignInBtnContainer").style.display = "block";
+      if (document.getElementById("regGoogleSignedChip")) document.getElementById("regGoogleSignedChip").style.display = "none";
+      if (document.getElementById("regGoogleBtnContainer")) document.getElementById("regGoogleBtnContainer").style.display = "block";
+    }
+
+    function submitCameraGoogleAttend() {
+      if (!googleIdToken) {
+        return showAlert("Vui lòng bấm Đăng nhập bằng Google ở trên trước khi xác nhận!", "warning");
+      }
+
+      const btn = document.getElementById("btnSubmitCameraAttend");
+      btn.disabled = true;
+      btn.innerText = "⏳ ĐANG XÁC NHẬN ĐIỂM DANH...";
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "googleCameraAttend",
+          event: currentEvent,
+          session: scannedQrSession,
+          slot: scannedQrSlot,
+          sig: scannedQrSig,
+          idToken: googleIdToken
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
+        if (res.success) {
+          document.getElementById("cameraQrAttendBox").style.display = "none";
+          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
+          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
+          if (res.student) showRegisteredProfileCard(res.student);
+          showAlert(res.message, "success");
+        } else {
+          showAlert(res.message || "Điểm danh thất bại!", "danger");
+        }
+      })
+      .catch(() => {
+        btn.disabled = false;
+        btn.innerText = "XÁC NHẬN ĐIỂM DANH NGAY ✓";
+        showAlert("⚠️ Kết nối mạng bị gián đoạn, vui lòng bấm xác nhận lại!", "warning");
+      });
     }
 
     function handleGoogleCredentialResponse(response) {
@@ -710,25 +794,35 @@
           triggerRobotReaction('happy');
           if (res.status === 'ALREADY_REGISTERED') {
             showRegisteredProfileCard(res.data);
+          // Trong handleCheck() nhánh else (chưa đăng ký):
           } else {
             foundStudent = res.data; currentRegisteredData = null;
             document.getElementById('regName').innerText = foundStudent.hoten || "--";
             document.getElementById('regMssv').innerText = foundStudent.mssv || cleanMSSV;
             document.getElementById('regClass').innerText = foundStudent.lop || "--";
             document.getElementById('regFaculty').innerText = foundStudent.truongkhoa || "--";
-            document.getElementById('regEmail').value = ''; document.getElementById('regPhone').value = '';
+            document.getElementById('regPhone').value = '';
             document.querySelectorAll('input[name="regSession"]').forEach(cb => cb.checked = false);
             document.getElementById('regFormContainer').style.display = 'block';
+            initGoogleSignInButton();
+            if (googleIdToken && googleSignedEmail) {
+              document.getElementById("regGoogleBtnContainer").style.display = "none";
+              document.getElementById("lblRegSignedGmail").innerText = googleSignedEmail;
+              document.getElementById("regGoogleSignedChip").style.display = "flex";
+            }
           }
         }).catch(() => { btn.disabled = false; inputEl.disabled = false; document.getElementById('btnCheckText').innerText = "Kiểm tra"; showAlert('Lỗi kết nối, vui lòng thử lại!', 'warning'); });
     }
 
     function handleRegister() {
       if (!foundStudent || !currentEvent) return;
-      let rawEmail = document.getElementById('regEmail').value.trim().toLowerCase().split('@')[0].trim();
+      if (!googleIdToken || !googleSignedEmail) {
+        return showAlert('Vui lòng bấm nút Đăng nhập bằng Google để liên kết Gmail trước!', 'warning');
+      }
       const phone = document.getElementById('regPhone').value.trim();
-      if (!rawEmail || !/^[a-z0-9._-]+$/.test(rawEmail)) return showAlert('Vui lòng nhập tên email trường cấp hợp lệ!', 'warning');
-      if (!phone || !/^[0-9]{9,11}$/.test(phone)) return showAlert('Vui lòng nhập Số điện thoại hợp lệ (9 - 11 số)!', 'warning');
+      if (!phone || !/^[0-9]{9,11}$/.test(phone)) {
+        return showAlert('Vui lòng nhập Số điện thoại hợp lệ (9 - 11 số)!', 'warning');
+      }
 
       let sessionsStr = "";
       if (eventSessionOptions.length > 0) {
@@ -737,7 +831,6 @@
         sessionsStr = checked.map(cb => cb.value).join(' | ');
       }
 
-      const fullEmail = rawEmail + "@ump.edu.vn";
       pendingRegisterPayload = {
         action: "register",
         event: currentEvent,
@@ -746,7 +839,8 @@
           hoten: foundStudent.hoten,
           lop: foundStudent.lop,
           truongkhoa: foundStudent.truongkhoa,
-          email: fullEmail,
+          idToken: googleIdToken,
+          email: googleSignedEmail,
           sdt: phone,
           sessions: sessionsStr
         }
@@ -755,7 +849,7 @@
       document.getElementById('cfmRegName').innerText = foundStudent.hoten || "--";
       document.getElementById('cfmRegMssv').innerText = foundStudent.mssv || "--";
       document.getElementById('cfmRegClass').innerText = foundStudent.lop || "--";
-      document.getElementById('cfmRegEmail').innerText = fullEmail;
+      document.getElementById('cfmRegEmail').innerText = googleSignedEmail;
       document.getElementById('cfmRegPhone').innerText = phone;
 
       const sRow = document.getElementById('cfmRegSessionRow');
