@@ -54,9 +54,6 @@
     .session-options-box { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
     .session-checkbox-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; cursor: pointer; font-size: 13px; font-weight: 600; color: #0f172a; }
     .session-checkbox-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: #1d68f5; flex-shrink: 0; }
-    .email-input-group { display: flex; align-items: stretch; width: 100%; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 13px; overflow: hidden; }
-    .email-input-field { flex: 1; border: none !important; background: transparent !important; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #0f172a; outline: none; min-width: 0; }
-    .email-domain-addon { background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 13px; padding: 0 14px; display: flex; align-items: center; border-left: 1.5px solid #bae6fd; white-space: nowrap; }
     .btn-submit-main { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 12px 20px; border-radius: 13px; border: none; cursor: pointer; box-shadow: 0 6px 18px -3px rgba(29, 104, 245, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
     .btn-submit-main:disabled { opacity: 0.7; cursor: not-allowed !important; }
     .btn-full { width: 100%; padding: 13px; margin-top: 8px; font-size: 14px; }
@@ -78,8 +75,6 @@
     .qr-action-panel { margin-top: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 14px; }
     .attend-pill-box { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #ffffff; text-align: center; }
     .attend-pill-box.done { background: #dcfce7; border-color: #86efac; color: #15803d; }
-    .camera-checkin-box { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #38bdf8; border-radius: 18px; padding: 18px 16px; margin-bottom: 18px; text-align: left; box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.16); }
-    .google-user-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffffff; border: 1.5px solid #bae6fd; padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #0f172a; }
     .time-stamp-note { font-size: 11px; color: #94a3b8; text-align: right; margin-top: 8px; font-weight: 500; }
     .ctv-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 14px; margin-bottom: 16px; }
     .ctv-tab-btn { padding: 10px 8px; border: none; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; background: transparent; color: #475569; }
@@ -169,8 +164,8 @@
       <div class="header-minimal">
         <span class="header-sub-tag" id="portalModeTag">ĐĂNG KÝ &amp; ĐIỂM DANH HOẠT ĐỘNG</span>
         <h1 class="program-heading" id="displayProgramTitle">ĐANG TẢI...</h1>
-        <div id="qrModeBannerPill" style="display: none; margin-top: 10px; background: #e0f2fe; border: 1.5px solid #7dd3fc; color: #0369a1; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 14px;">
-          📷 Đang mở từ mã QR Điểm danh • <span id="qrExpiryCountdownBadge" style="color: #b91c1c;">⏳ Còn 120s</span>
+        <div id="qrModeBannerPill" style="display: none; margin-top: 10px; background: #f8fafc; border: 1.5px solid #e2e8f0; color: #475569; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 14px;">
+          <span id="qrExpiryCountdownBadge" style="color: #b91c1c;">⏳ Hiệu lực QR: 120s</span>
         </div>
       </div>
 
@@ -190,25 +185,27 @@
         </div>
       </div>
 
-      <!-- KHUNG CHECK-OUT NHANH CUỐI GIỜ (1 CHẠM GMAIL + BẮT BUỘC GPS 100M, KHÔNG CẦN NHẬP MSSV) -->
-      <div id="quickGpsCheckoutCard" style="display: none; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border: 2px solid #34d399; border-radius: 18px; padding: 16px; margin-bottom: 16px; text-align: left;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
-          <span style="font-size: 12px; font-weight: 800; color: #065f46; text-transform: uppercase;">🏁 CHECK-OUT NHANH CUỐI GIỜ</span>
-          <span style="font-size: 10.5px; font-weight: 800; background: #ffffff; color: #047857; border: 1px solid #6ee7b7; padding: 2px 8px; border-radius: 10px;">📍 GPS ≤ 100m</span>
+      <!-- KHUNG ĐIỂM DANH 1 CHẠM KHI QUÉT QR -->
+      <div id="quickGpsCheckoutCard" style="display: none; text-align: left; padding: 4px 0;">
+        <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <span>XÁC NHẬN BẰNG GMAIL ĐÃ ĐĂNG KÝ</span>
+          <span style="color: #0284c7;">📍 Check-out yêu cầu GPS</span>
         </div>
-        <p style="font-size: 12px; color: #064e3b; line-height: 1.45; margin-bottom: 10px;">
-          Đã Check-in đầu giờ? Bấm chọn đúng <strong>Gmail đã liên kết</strong> và cho phép <strong>Vị trí định vị</strong> để Check-out ngay (không cần nhập MSSV):
-        </p>
-        <div id="quickCheckoutInlineAlert" style="display: none; border-radius: 10px; padding: 9px 11px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
-        <div id="quickCheckoutGoogleBtn" style="min-height: 42px;"></div>
-        <div id="quickCheckoutSpinner" style="display: none; text-align: center; padding: 10px; font-size: 12.5px; font-weight: 800; color: #047857;">
-          📍 Đang lấy vị trí GPS &amp; xác nhận Check-out...
+        <div id="quickCheckoutInlineAlert" style="display: none; border-radius: 11px; padding: 10px 12px; font-size: 12px; font-weight: 700; line-height: 1.45; margin-bottom: 10px; background: #fef2f2; color: #991b1b; border: 1.5px solid #fecaca;"></div>
+        <div id="quickCheckoutGoogleBtn" style="min-height: 44px;"></div>
+        <div id="quickCheckoutSpinner" style="display: none; text-align: center; padding: 12px; font-size: 12.5px; font-weight: 800; color: #0284c7;">
+          ⏳ Đang xác thực Gmail &amp; định vị GPS...
+        </div>
+        <div style="margin-top: 14px; text-align: center;">
+          <button type="button" onclick="showMssvFallbackBox()" style="background: none; border: none; color: #0284c7; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer;">
+            Bạn quên email liên kết? Bấm vào đây để tra cứu
+          </button>
         </div>
       </div>
 
-      <!-- BƯỚC 1: NHẬP MSSV ĐỂ KIỂM TRA THÔNG TIN / CHECK-IN ĐẦU GIỜ / ĐĂNG KÝ -->
+      <!-- Ô NHẬP MSSV -->
       <div class="form-group" id="mssvSearchContainer">
-        <label class="input-label" for="inputMSSV">TRA CỨU / CHECK-IN / ĐĂNG KÝ BẰNG MSSV</label>
+        <label class="input-label" for="inputMSSV" id="lblMssvInputTitle">MÃ SỐ SINH VIÊN (MSSV)</label>
         <div class="input-row">
           <input autocomplete="off" class="form-control-custom" id="inputMSSV" placeholder="Nhập MSSV của bạn..." type="text" onkeydown="if(event.key==='Enter') handleCheck()"/>
           <button class="btn-submit-main" id="btnCheck" onclick="handleCheck()"><span id="btnCheckIcon">🔍</span><span id="btnCheckText">Kiểm tra</span></button>
@@ -261,7 +258,7 @@
         </div>
       </div>
 
-      <!-- BƯỚC 2 & 3: HIỂN THỊ THÔNG TIN ĐĂNG KÝ + NÚT BẤM CHECK-IN / CHECK-OUT DẪN TỚI XÁC MINH EMAIL -->
+      <!-- HỒ SƠ ĐÃ ĐĂNG KÝ + NÚT BẤM CHECK-IN / CHECK-OUT DẪN TỚI XÁC MINH EMAIL -->
       <div class="result-card-box" id="statusContainer" style="display: none;">
         <div class="result-badge-strip">
           <div class="result-lead-title"><span>📋</span> THÔNG TIN ĐĂNG KÝ HOẠT ĐỘNG</div>
@@ -304,7 +301,7 @@
             </button>
           </div>
 
-          <!-- BƯỚC 3: KHUNG XÁC MINH BẰNG GMAIL (HIỆN RA SAU KHI BẤM NÚT CHECK-IN / CHECK-OUT) -->
+          <!-- KHUNG XÁC MINH BẰNG GMAIL (HIỆN RA SAU KHI BẤM NÚT CHECK-IN / CHECK-OUT) -->
           <div id="qrEmailVerifyStepBox" style="display: none; margin-top: 12px; background: #ffffff; border: 2px solid #38bdf8; border-radius: 14px; padding: 14px;">
             <div style="font-size: 12px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 6px;">
               🔐 XÁC MINH TÀI KHOẢN GMAIL ĐỂ GHI NHẬN
@@ -329,7 +326,7 @@
       </div>
     </div>
 
-    <!-- CARD CTV ĐIỂM DANH (NGANG HÀNG VỚI CARD SINH VIÊN) -->
+    <!-- CARD CTV ĐIỂM DANH -->
     <div class="portal-card" id="ctvWorkspaceCard" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
         <span class="header-sub-tag" style="margin: 0; background: #0f172a; color: #fff; border: none;">🛡️ <span id="lblActiveCtvName">--</span></span>
@@ -408,7 +405,7 @@
       <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.55; color: #78350f;">
         <div style="font-size: 11px; font-weight: 800; color: #b45309; text-transform: uppercase; margin-bottom: 6px;">⚠️ 2. Quy định điểm danh:</div>
         <ul style="padding-left: 18px; margin: 0;">
-          <li style="margin-bottom: 4px;">Dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã có hiệu lực 120 giây).</li>
+          <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã hiệu lực 120 giây).</li>
           <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in đầu giờ</strong> và <strong>Check-out cuối giờ</strong> bằng đúng Gmail đã liên kết.</li>
           <li>Khi Check-out cuối giờ, bắt buộc <strong>chia sẻ vị trí định vị (GPS)</strong> trong bán kính 100m tại địa điểm tổ chức.</li>
         </ul>
@@ -564,7 +561,8 @@
       document.getElementById('resMssv').innerText = d.mssv || "--";
       document.getElementById('resClass').innerText = d.lop || "--";
       document.getElementById('resFaculty').innerText = d.truongkhoa || "--";
-      document.getElementById('resEmail').innerText = d.email || "--";
+      document.getElementById('resEmail').innerText = d.email ? d.email : "Chưa liên kết Gmail (bấm Check-in để gắn)";
+      document.getElementById('resEmail').style.color = d.email ? "#047857" : "#d97706";
       document.getElementById('resPhone').innerText = d.sdt || "--";
       document.getElementById('resScore').innerText = d.diem || "Chưa cập nhật";
       document.getElementById('resTime').innerText = d.time || "Đã ghi nhận";
@@ -575,7 +573,7 @@
     }
 
     // =========================================================================
-    // ĐỊNH VỊ GPS & GOOGLE SIGN-IN (KHÓA CỨNG + CHECK-OUT 1 CHẠM)
+    // ĐỊNH VỊ GPS & GOOGLE SIGN-IN (1 CHẠM + KHÓA CỨNG)
     // =========================================================================
     function requestBrowserGpsCoords() {
       return new Promise((resolve, reject) => {
@@ -679,7 +677,7 @@
       spinner.style.display = "block";
       alertEl.style.display = "none";
 
-      let coords;
+      let coords = {};
       try {
         coords = await requestBrowserGpsCoords();
       } catch (gpsErr) {
@@ -701,7 +699,6 @@
           session: scannedQrSession,
           slot: scannedQrSlot,
           sig: scannedQrSig,
-          requireGpsCheckout: true,
           lat: coords.lat,
           lng: coords.lng,
           idToken: idToken
@@ -712,6 +709,7 @@
         spinner.style.display = "none";
         if (res.success) {
           document.getElementById("quickGpsCheckoutCard").style.display = "none";
+          document.getElementById("mssvSearchContainer").style.display = "block";
           if (qrExpiryTimer) clearInterval(qrExpiryTimer);
           const pill = document.getElementById("qrModeBannerPill");
           if (pill) pill.style.display = "none";
@@ -721,7 +719,7 @@
         } else {
           btnWrap.style.display = "block";
           renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
-          alertEl.innerText = res.message || "Check-out thất bại!";
+          alertEl.innerText = res.message || "Điểm danh thất bại!";
           alertEl.style.display = "block";
         }
       })
@@ -738,7 +736,9 @@
       document.getElementById("qrAttendTriggerArea").style.display = "none";
       document.getElementById("qrEmailVerifyStepBox").style.display = "block";
       document.getElementById("qrInlineStatusAlert").style.display = "none";
-      document.getElementById("lblExpectedStudentEmail").innerText = currentRegisteredData.email || "Gmail đã đăng ký";
+      document.getElementById("lblExpectedStudentEmail").innerText = currentRegisteredData.email
+        ? currentRegisteredData.email
+        : "tài khoản Gmail cá nhân của bạn (hệ thống sẽ khóa cố định sau khi chọn)";
 
       renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
     }
@@ -820,18 +820,24 @@
       });
     }
 
+    function showMssvFallbackBox() {
+      document.getElementById("quickGpsCheckoutCard").style.display = "none";
+      document.getElementById("mssvSearchContainer").style.display = "block";
+      const lbl = document.getElementById("lblMssvInputTitle");
+      if (lbl) lbl.innerText = "NHẬP MSSV ĐỂ TRA CỨU EMAIL & ĐIỂM DANH";
+      document.getElementById("inputMSSV").focus();
+    }
+
     function setupCameraQrModeIfPresent() {
       if (!isOpenedFromCameraQr) return;
 
-      document.getElementById("portalModeTag").innerText = "ĐIỂM DANH HOẠT ĐỘNG QUA MÃ QR";
+      document.getElementById("portalModeTag").innerText = "ĐIỂM DANH HOẠT ĐỘNG";
       const pill = document.getElementById("qrModeBannerPill");
       if (pill) pill.style.display = "inline-block";
 
-      const quickBox = document.getElementById("quickGpsCheckoutCard");
-      if (quickBox) {
-        quickBox.style.display = "block";
-        renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
-      }
+      document.getElementById("mssvSearchContainer").style.display = "none";
+      document.getElementById("quickGpsCheckoutCard").style.display = "block";
+      renderGoogleButtonInto("quickCheckoutGoogleBtn", "QUICK_CHECKOUT");
 
       const slotMs = parseInt(scannedQrSlot, 10) * 8000;
       const expireAt = slotMs + 120000;
@@ -840,7 +846,7 @@
       const updateCountdown = () => {
         const leftSec = Math.max(0, Math.ceil((expireAt - Date.now()) / 1000));
         if (badge) {
-          badge.innerText = leftSec > 0 ? `⏳ Còn ${leftSec}s` : "⚠️ Mã QR đã hết hạn";
+          badge.innerText = leftSec > 0 ? `⏳ Hiệu lực QR: ${leftSec}s` : "⚠️ Mã QR đã hết hạn";
         }
         if (leftSec <= 0 && qrExpiryTimer) clearInterval(qrExpiryTimer);
       };
@@ -919,6 +925,15 @@
           if (res.status === 'ALREADY_REGISTERED') {
             showRegisteredProfileCard(res.data);
           } else {
+            // Chặn tự đăng ký mới qua link QR để tránh giành ghế của người đã đăng ký trước
+            if (isOpenedFromCameraQr) {
+              triggerRobotReaction('sad');
+              return showAlert(
+                `⚠️ MSSV ${cleanMSSV} (${res.data.hoten}) chưa có trong danh sách đăng ký chương trình này. Vui lòng liên hệ Ban Tổ chức / Cộng tác viên tại bàn trực để được hỗ trợ!`,
+                'warning'
+              );
+            }
+
             foundStudent = res.data; currentRegisteredData = null;
             document.getElementById('regName').innerText = foundStudent.hoten || "--";
             document.getElementById('regMssv').innerText = foundStudent.mssv || cleanMSSV;
