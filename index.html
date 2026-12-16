@@ -309,13 +309,13 @@
     <div class="portal-card" id="ctvWorkspaceCard" style="display: none;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
         <span class="header-sub-tag" style="margin: 0; background: #0f172a; color: #fff; border: none;">🛡️ <span id="lblActiveCtvName">--</span></span>
-        <button type="button" onclick="exitCtvMode()" style="background: #fee2e2; color: #b91c1c; border: none; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 10px; cursor: pointer;"> ĐĂNG XUẤT ✕</button>
+        <button type="button" onclick="exitCtvMode()" style="background: #fee2e2; color: #b91c1c; border: none; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 10px; cursor: pointer;">ĐĂNG XUẤT ✕</button>
       </div>
       <h2 class="program-heading" id="ctvEventTitle" style="font-size: 16px; margin-bottom: 14px;">--</h2>
 
       <div class="ctv-tabs">
         <button type="button" class="ctv-tab-btn active" id="tabBtnQr" onclick="switchCtvTab('QR')">📲 Mã QR Động (8s)</button>
-        <button type="button" class="ctv-tab-btn" id="tabBtnList" onclick="switchCtvTab('LIST')">📋 Hỗ trợ sinh viên </button>
+        <button type="button" class="ctv-tab-btn" id="tabBtnList" onclick="switchCtvTab('LIST')">📋 Hỗ trợ sinh viên</button>
       </div>
 
       <div id="ctvTabQrPanel">
@@ -579,7 +579,6 @@
 
       showAlert(`✓ Đã liên kết thành công với tài khoản ${googleSignedEmail}! Vui lòng nhập Số điện thoại và bấm Xác nhận đăng ký.`, "success");
     }
-
 
     function resetGoogleAuth() {
       googleIdToken = "";
@@ -969,14 +968,29 @@
           if (!res.success) return alert(res.message || "Mã chương trình không chính xác!");
 
           ctvSession = {
-            code: code, name: name, salt: res.secretSalt, requireCheckout: res.requireCheckout,
-            stats: res.stats || { total: 0, checkedIn: 0, completed: 0 }, lookupResults: []
+            code: code,
+            name: name,
+            salt: res.secretSalt || "UMP_DOAN_HOI_2026_SECRET_KEY",
+            requireCheckout: res.requireCheckout,
+            stats: res.stats || { total: 0, checkedIn: 0, completed: 0 },
+            lookupResults: []
           };
 
-          closeCtvLoginModal(); clearAlert();
-          document.getElementById('studentPortalCard').style.display = 'none';
-          document.getElementById('btnOpenCtvHeader').style.display = 'none';
-          document.getElementById('ctvWorkspaceCard').style.display = 'block';
+          closeCtvLoginModal();
+          clearAlert();
+
+          const stuCard = document.getElementById('studentPortalCard');
+          const ctvBtn = document.getElementById('btnOpenCtvHeader');
+          const ctvCard = document.getElementById('ctvWorkspaceCard');
+
+          if (stuCard) stuCard.style.display = 'none';
+          if (ctvBtn) ctvBtn.style.display = 'none';
+          if (ctvCard) {
+            ctvCard.style.display = 'block';
+          } else {
+            return alert("Lỗi giao diện: Thiếu khối #ctvWorkspaceCard trong file HTML!");
+          }
+
           document.getElementById('lblActiveCtvName').innerText = name;
           document.getElementById('ctvEventTitle').innerText = res.title || currentEvent;
           updateCtvStatsUI();
@@ -989,9 +1003,41 @@
           } else {
             sessionGrp.style.display = 'none';
           }
+
           startDynamicQrLoop();
         })
-        .catch(() => { btn.disabled = false; btn.innerText = "ĐĂNG NHẬP →"; alert("Lỗi kết nối máy chủ, vui lòng thử lại!"); });
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerText = "ĐĂNG NHẬP →";
+          alert("Lỗi kết nối máy chủ: " + err.message);
+        });
+    }
+
+    async function renderDynamicQrCode(slot) {
+      const sessionGrp = document.getElementById('ctvQrSessionGroup');
+      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "";
+
+      const raw = `${currentEvent.trim().toLowerCase()}|${sessionName}|${slot}|${ctvSession.salt}`;
+      const sig = await sha256Hex16(raw);
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName || "ALL")}&slot=${slot}&sig=${sig}`;
+
+      const qrBox = document.getElementById('ctvDynamicQrBox');
+      if (!qrBox) return;
+      qrBox.innerHTML = "";
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, { text: qrPayload, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+      } else {
+        // Dự phòng tự động nếu CDN qrcodejs chưa tải kịp
+        const img = document.createElement("img");
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data=${encodeURIComponent(qrPayload)}`;
+        img.alt = "QR Điểm danh";
+        img.style.width = "220px";
+        img.style.height = "220px";
+        qrBox.appendChild(img);
+      }
     }
 
     function exitCtvMode() {
