@@ -493,8 +493,9 @@
     let activeGoogleAuthPurpose = "REGISTER"; // "REGISTER" | "QR_ATTEND" | "QUICK_ATTEND" | "PROFILE_UNLOCK"
     let qrExpiryTimer = null;
 
-    let ctvSession = { code: "", name: "", salt: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
+    let ctvSession = { code: "", name: "", requireCheckout: true, stats: { total: 0, checkedIn: 0, completed: 0 }, lookupResults: [] };
     let qrTimerInterval = null, currentQrSlot = -1;
+    let qrBatch = [], isFetchingQrBatch = false;
 
     function triggerRobotReaction(mode = 'happy') {
       const bubble = document.getElementById('robotSpeech');
@@ -636,7 +637,7 @@
       return arr.buffer;
     }
 
-    // Tạo Passkey gắn với chip bảo mật điện thoại lúc Check-in (Khóa 1 thiết bị / 1 SV trong mỗi sự kiện)
+    // Tạo Passkey gắn với chip bảo mật điện thoại lúc Check-in
     async function createDevicePasskeyForStudent(mssv, hoten, email) {
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
         throw new Error("🔒 Thiết bị/trình duyệt của bạn không hỗ trợ xác thực passkey. Vui lòng ra bàn Ban Tổ chức / CTV trực để được điểm danh trực tiếp!");
@@ -685,7 +686,7 @@
           localStorage.setItem(storageKey, JSON.stringify({ mssv: mssv, passkeyId: newPasskeyId, ts: Date.now() }));
         } catch (storageErr) {}
 
-        return { passkeyId: newPasskeyId, passkeyMode: "CREATED" };
+        return { passkeyId: newPasskeyId, passkeyMode: "CREATED", clientDataJSON: "" };
       } catch (err) {
         if (err && err.message && (err.message.startsWith("🚫") || err.message.startsWith("🔒"))) throw err;
         if (err && err.name === "NotAllowedError") {
@@ -695,8 +696,8 @@
       }
     }
 
-    // Xác thực lại đúng Passkey trên điện thoại lúc Check-out
-    async function verifyDevicePasskeyForStudent(savedPasskeyId) {
+    // Xác thực lại đúng Passkey trên điện thoại lúc Check-out (kèm challenge 1 lần từ server)
+    async function verifyDevicePasskeyForStudent(savedPasskeyId, serverChallenge) {
       if (!savedPasskeyId) {
         throw new Error("🔒 Hồ sơ chưa có khóa passkey từ lượt Check-in đầu giờ. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ Check-out!");
       }
@@ -704,9 +705,13 @@
         throw new Error("🔒 Trình duyệt hiện tại không hỗ trợ passkey. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
       }
       try {
+        const challengeBuf = serverChallenge
+          ? new TextEncoder().encode(serverChallenge)
+          : randomChallengeBuffer(32);
+
         const assertion = await navigator.credentials.get({
           publicKey: {
-            challenge: randomChallengeBuffer(32),
+            challenge: challengeBuf,
             rpId: window.location.hostname,
             allowCredentials: [{
               type: "public-key",
@@ -719,7 +724,13 @@
         if (!assertion || !assertion.rawId) {
           throw new Error("🔒 Không xác thực được khóa passkey trên thiết bị. Vui lòng ra bàn Ban Tổ chức / CTV trực!");
         }
-        return { passkeyId: bufferToBase64Url(assertion.rawId), passkeyMode: "VERIFIED" };
+        return {
+          passkeyId: bufferToBase64Url(assertion.rawId),
+          passkeyMode: "VERIFIED",
+          clientDataJSON: assertion.response && assertion.response.clientDataJSON
+            ? bufferToBase64Url(assertion.response.clientDataJSON)
+            : ""
+        };
       } catch (err) {
         if (err && err.message && err.message.startsWith("🔒")) throw err;
         if (err && err.name === "NotAllowedError") {
@@ -850,78 +861,6 @@
       });
     }
 
-    // Luồng điểm danh qua Gmail -> kiểm tra trạng thái Check-in / Check-out -> bắt buộc Face ID/Vân tay
-    async function executeQuickPasskeyAttend(idToken, signedEmail) {
-      const btnWrap = document.getElementById("quickAttendGoogleBtn");
-      const spinner = document.getElementById("quickAttendSpinner");
-      const alertEl = document.getElementById("quickAttendInlineAlert");
-
-      btnWrap.style.display = "none";
-      spinner.style.display = "block";
-      spinner.innerText = "⏳ Đang kiểm tra hồ sơ đăng ký...";
-      alertEl.style.display = "none";
-
-      try {
-        const challengeRes = await fetch(
-          `${GAS_API_URL}?action=getPasskeyChallenge&event=${encodeURIComponent(currentEvent)}&email=${encodeURIComponent(signedEmail)}`,
-          { redirect: "follow" }
-        ).then(r => r.json());
-
-        if (!challengeRes.success) {
-          throw new Error(challengeRes.message || "Không tìm thấy hồ sơ đăng ký!");
-        }
-
-        let pkResult = { passkeyId: "", passkeyMode: "NONE" };
-        if (!challengeRes.checkinTime) {
-          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để khóa thiết bị lúc Check-in...";
-          pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
-        } else if (!challengeRes.checkoutTime) {
-          spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
-          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
-        }
-
-        spinner.innerText = "⏳ Đang ghi nhận điểm danh lên hệ thống...";
-        const attendRes = await fetch(GAS_API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "googleCameraAttend",
-            event: currentEvent,
-            session: scannedQrSession,
-            slot: scannedQrSlot,
-            sig: scannedQrSig,
-            passkeyId: pkResult.passkeyId,
-            passkeyMode: pkResult.passkeyMode,
-            idToken: idToken
-          })
-        }).then(r => r.json());
-
-        spinner.style.display = "none";
-        if (attendRes.success) {
-          document.getElementById("quickQrAttendCard").style.display = "none";
-          document.getElementById("mssvSearchContainer").style.display = "block";
-          if (qrExpiryTimer) clearInterval(qrExpiryTimer);
-          const pill = document.getElementById("qrModeBannerPill");
-          if (pill) pill.style.display = "none";
-          window.history.replaceState({}, document.title, `${window.location.pathname}?event=${encodeURIComponent(currentEvent)}`);
-          if (attendRes.student) showRegisteredProfileCard(attendRes.student);
-          showAlert(attendRes.message, "success");
-        } else {
-          btnWrap.style.display = "block";
-          renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-          alertEl.innerText = attendRes.message || "Điểm danh thất bại!";
-          alertEl.style.display = "block";
-        }
-      } catch (err) {
-        spinner.style.display = "none";
-        btnWrap.style.display = "block";
-        renderGoogleButtonInto("quickAttendGoogleBtn", "QUICK_ATTEND");
-        alertEl.innerText = err.message || "Có lỗi xảy ra, vui lòng thử lại!";
-        alertEl.style.display = "block";
-      }
-    }
-
     function openQrEmailVerificationStep() {
       if (!currentRegisteredData) return;
       document.getElementById("qrAttendTriggerArea").style.display = "none";
@@ -964,13 +903,13 @@
           throw new Error(challengeRes.message || "Thông tin Gmail không khớp hồ sơ!");
         }
 
-        let pkResult = { passkeyId: "", passkeyMode: "NONE" };
+        let pkResult = { passkeyId: "", passkeyMode: "NONE", clientDataJSON: "" };
         if (!challengeRes.checkinTime) {
           spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để khóa thiết bị lúc Check-in...";
           pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
         } else if (!challengeRes.checkoutTime) {
           spinner.innerText = "🔐 Vui lòng xác thực Face ID / Vân tay để Check-out...";
-          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
+          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId, challengeRes.challenge);
         }
 
         spinner.innerText = "⏳ Đang ghi nhận điểm danh...";
@@ -987,6 +926,7 @@
             mssv: currentRegisteredData.mssv,
             passkeyId: pkResult.passkeyId,
             passkeyMode: pkResult.passkeyMode,
+            clientDataJSON: pkResult.clientDataJSON || "",
             idToken: idToken
           })
         }).then(r => r.json());
@@ -1023,7 +963,7 @@
       document.getElementById("inputMSSV").focus();
     }
 
-        function setupCameraQrModeIfPresent() {
+    function setupCameraQrModeIfPresent() {
       if (!isOpenedFromCameraQr) return;
 
       const robotBox = document.querySelector(".robot-mascot-container");
@@ -1078,13 +1018,13 @@
           throw new Error(challengeRes.message || "Không tìm thấy hồ sơ đăng ký!");
         }
 
-        let pkResult = { passkeyId: "", passkeyMode: "NONE" };
+        let pkResult = { passkeyId: "", passkeyMode: "NONE", clientDataJSON: "" };
         if (!challengeRes.checkinTime) {
           spinner.innerText = "🔐 Lượt 1 (Check-in): Vui lòng xác thực Face ID / Vân tay để khóa thiết bị...";
           pkResult = await createDevicePasskeyForStudent(challengeRes.mssv, challengeRes.hoten, signedEmail);
         } else if (!challengeRes.checkoutTime) {
           spinner.innerText = "🔐 Lượt 2 (Check-out): Vui lòng xác thực Face ID / Vân tay...";
-          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId);
+          pkResult = await verifyDevicePasskeyForStudent(challengeRes.passkeyId, challengeRes.challenge);
         }
 
         spinner.innerText = "⏳ Đang ghi nhận điểm danh...";
@@ -1100,6 +1040,7 @@
             sig: scannedQrSig,
             passkeyId: pkResult.passkeyId,
             passkeyMode: pkResult.passkeyMode,
+            clientDataJSON: pkResult.clientDataJSON || "",
             idToken: idToken
           })
         }).then(r => r.json());
@@ -1128,7 +1069,6 @@
         alertEl.style.display = "block";
       }
     }
-   
 
     // =========================================================================
     // KHỞI TẠO TRANG & TRA CỨU / ĐĂNG KÝ SINH VIÊN
@@ -1206,7 +1146,6 @@
               showRegisteredProfileCard(res.data);
             }
           } else {
-            // Chặn tự đăng ký mới qua link QR để tránh giành ghế -> mời ra bàn BTC
             if (isOpenedFromCameraQr) {
               triggerRobotReaction('sad');
               return showAlert(
@@ -1361,7 +1300,7 @@
     }
 
     // =========================================================================
-    // GIAO DIỆN QUẢN LÝ DÀNH CHO CTV (SINH MÃ QR ĐỘNG URL + TRA CỨU)
+    // GIAO DIỆN QUẢN LÝ DÀNH CHO CTV (LẤY LÔ QR ĐÃ KÝ TỪ SERVER + TRA CỨU)
     // =========================================================================
     function openCtvLoginModal() {
       if (!currentEvent) return alert("Chưa xác định chương trình!");
@@ -1386,7 +1325,6 @@
           ctvSession = {
             code: code,
             name: name,
-            salt: res.secretSalt || "UMP_DOAN_HOI_2026_SECRET_KEY",
             requireCheckout: res.requireCheckout,
             stats: res.stats || { total: 0, checkedIn: 0, completed: 0 },
             lookupResults: []
@@ -1431,6 +1369,7 @@
 
     function exitCtvMode() {
       if (qrTimerInterval) clearInterval(qrTimerInterval);
+      qrBatch = [];
       document.getElementById('ctvWorkspaceCard').style.display = 'none';
       document.getElementById('studentPortalCard').style.display = 'block';
       document.getElementById('btnOpenCtvHeader').style.display = 'inline-flex';
@@ -1449,21 +1388,38 @@
       }
     }
 
-    async function sha256Hex16(str) {
-      const buf = new TextEncoder().encode(str);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 16).toUpperCase();
+    async function fetchQrBatchFromServer() {
+      if (isFetchingQrBatch || !ctvSession.code) return;
+      isFetchingQrBatch = true;
+      const sessionGrp = document.getElementById('ctvQrSessionGroup');
+      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "ALL";
+      try {
+        const res = await fetch(
+          `${GAS_API_URL}?action=getDynamicQrBatch&event=${encodeURIComponent(currentEvent)}&code=${encodeURIComponent(ctvSession.code)}&session=${encodeURIComponent(sessionName)}`,
+          { redirect: "follow" }
+        ).then(r => r.json());
+        if (res.success && Array.isArray(res.batch)) {
+          qrBatch = res.batch;
+        }
+      } catch (e) {}
+      isFetchingQrBatch = false;
     }
 
     async function renderDynamicQrCode(slot) {
+      let item = qrBatch.find(b => b.slot === slot);
+      if (!item) {
+        await fetchQrBatchFromServer();
+        item = qrBatch.find(b => b.slot === slot) || qrBatch[0];
+      }
+      if (!item) return;
+
+      const futureCount = qrBatch.filter(b => b.slot > slot).length;
+      if (futureCount <= 2) fetchQrBatchFromServer();
+
       const sessionGrp = document.getElementById('ctvQrSessionGroup');
-      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "";
-
-      const raw = `${currentEvent.trim().toLowerCase()}|${sessionName}|${slot}|${ctvSession.salt}`;
-      const sig = await sha256Hex16(raw);
-
+      const sessionName = (sessionGrp && sessionGrp.style.display !== 'none') ? document.getElementById('ctvQrSessionSelect').value : "ALL";
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName || "ALL")}&slot=${slot}&sig=${sig}`;
+      const qrPayload = `${baseUrl}?event=${encodeURIComponent(currentEvent)}&session=${encodeURIComponent(sessionName)}&slot=${item.slot}&sig=${item.sig}`;
 
       const qrBox = document.getElementById('ctvDynamicQrBox');
       if (!qrBox) return;
@@ -1482,6 +1438,7 @@
     }
 
     function refreshDynamicQrNow() {
+      qrBatch = [];
       currentQrSlot = Math.floor(Date.now() / 8000);
       renderDynamicQrCode(currentQrSlot);
     }
