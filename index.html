@@ -342,7 +342,7 @@
 
           <!-- HƯỚNG DẪN KHI MỞ TRANG BÌNH THƯỜNG (KHÔNG QUA CAMERA QR) -->
           <div id="normalModeQrHint" style="margin-top: 10px; font-size: 11.5px; color: #0369a1; font-weight: 600; line-height: 1.45; text-align: left;">
-            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường để check-in và check-out (Lưu ý có sử dụng sinh trắc học).
+            💡 <strong>Hướng dẫn:</strong> Mở ứng dụng <strong>Camera thường</strong> trên điện thoại quét mã QR tại hội trường để check-in và check-out (Lưu ý có sử dụng passkey).
           </div>
         </div>
 
@@ -431,7 +431,7 @@
         <ul style="padding-left: 18px; margin: 0;">
           <li style="margin-bottom: 4px;">Sinh viên dùng <strong>Camera thường của điện thoại</strong> quét mã QR tại hội trường (mã hiệu lực 40 giây).</li>
           <li style="margin-bottom: 4px;">Bắt buộc hoàn thành <strong>đủ 02 lượt: Check-in </strong> và <strong>Check-out </strong> bằng đúng Gmail đã đăng ký.</li>
-          <li>Hệ thống dùng sinh trắc học (Face ID/Dấu vân tay) để ghi nhận tham gia, đề nghị sử dụng cùng thiết bị để check-in và check-out.</li>
+          <li>Hệ thống ghi nhận passkey (Face ID/Dấu vân tay) để ghi nhận tham gia, đề nghị sử dụng cùng thiết bị để check-in và check-out.</li>
         </ul>
       </div>
 
@@ -639,7 +639,7 @@
     // Tạo Passkey gắn với chip bảo mật điện thoại lúc Check-in (Khóa 1 thiết bị / 1 SV trong mỗi sự kiện)
     async function createDevicePasskeyForStudent(mssv, hoten, email) {
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-        throw new Error("🔒 Thiết bị/trình duyệt của bạn không hỗ trợ xác thực sinh trắc học (Passkey). Vui lòng ra bàn Ban Tổ chức / CTV trực để được điểm danh trực tiếp!");
+        throw new Error("🔒 Thiết bị/trình duyệt của bạn không hỗ trợ xác thực passkey. Vui lòng ra bàn Ban Tổ chức / CTV trực để được điểm danh trực tiếp!");
       }
 
       const storageKey = `ump_pk_bound_${currentEvent.trim().toLowerCase()}`;
@@ -677,7 +677,7 @@
           }
         });
         if (!cred || !cred.rawId) {
-          throw new Error("🔒 Không khởi tạo được khóa sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+          throw new Error("🔒 Không khởi tạo được passkey. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
         }
 
         const newPasskeyId = bufferToBase64Url(cred.rawId);
@@ -689,7 +689,7 @@
       } catch (err) {
         if (err && err.message && (err.message.startsWith("🚫") || err.message.startsWith("🔒"))) throw err;
         if (err && err.name === "NotAllowedError") {
-          throw new Error("Bạn đã hủy xác thực sinh trắc học (Face ID / Vân tay / Mật khẩu máy). Vui lòng xác thực hoặc ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+          throw new Error("Bạn đã hủy xác thực passkey. Vui lòng xác thực hoặc ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
         }
         throw new Error("🔒 Thiết bị chưa bật Face ID / Vân tay hoặc mật khẩu mở khóa máy (hoặc đang dùng Tab ẩn danh). Vui lòng ra bàn Ban Tổ chức / CTV trực để điểm danh trực tiếp!");
       }
@@ -698,10 +698,10 @@
     // Xác thực lại đúng Passkey trên điện thoại lúc Check-out
     async function verifyDevicePasskeyForStudent(savedPasskeyId) {
       if (!savedPasskeyId) {
-        throw new Error("🔒 Hồ sơ chưa có khóa sinh trắc học từ lượt Check-in đầu giờ. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ Check-out!");
+        throw new Error("🔒 Hồ sơ chưa có khóa passkey từ lượt Check-in đầu giờ. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ Check-out!");
       }
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
-        throw new Error("🔒 Trình duyệt hiện tại không hỗ trợ Passkey sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+        throw new Error("🔒 Trình duyệt hiện tại không hỗ trợ passkey. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
       }
       try {
         const assertion = await navigator.credentials.get({
@@ -717,15 +717,15 @@
           }
         });
         if (!assertion || !assertion.rawId) {
-          throw new Error("🔒 Không xác thực được khóa sinh trắc học trên thiết bị. Vui lòng ra bàn Ban Tổ chức / CTV trực!");
+          throw new Error("🔒 Không xác thực được khóa passkey trên thiết bị. Vui lòng ra bàn Ban Tổ chức / CTV trực!");
         }
         return { passkeyId: bufferToBase64Url(assertion.rawId), passkeyMode: "VERIFIED" };
       } catch (err) {
         if (err && err.message && err.message.startsWith("🔒")) throw err;
         if (err && err.name === "NotAllowedError") {
-          throw new Error("🔒 Thiết bị này không khớp khóa sinh trắc học đã Check-in đầu giờ (hoặc bạn đã hủy Face ID / Vân tay). Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+          throw new Error("🔒 Thiết bị này không khớp khóa passkey đã Check-in đầu giờ (hoặc bạn đã hủy Face ID / Vân tay). Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
         }
-        throw new Error("🔒 Lỗi xác thực sinh trắc học. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
+        throw new Error("🔒 Lỗi xác thực passkey. Vui lòng ra bàn Ban Tổ chức / CTV trực để được hỗ trợ!");
       }
     }
 
@@ -1011,7 +1011,7 @@
         spinner.style.display = "none";
         btnWrap.style.display = "block";
         renderGoogleButtonInto("googleSignInBtnContainer", "QR_ATTEND");
-        showQrInlineAlert(err.message || "⚠️ Lỗi xác thực sinh trắc học hoặc kết nối mạng!");
+        showQrInlineAlert(err.message || "⚠️ Lỗi xác thực hoặc kết nối mạng!");
       }
     }
 
